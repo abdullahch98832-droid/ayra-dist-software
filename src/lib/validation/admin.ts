@@ -9,6 +9,14 @@ export const inviteUserSchema = z.object({
   employeeId: z.union([z.uuid(), z.literal("")]),
 });
 
+/** The same rule as when users set their own password. */
+const password = z.string().min(10, "passwordTooShort").max(128, "tooLong");
+
+/** A user the administrator creates with a password: they sign in at once, no email is sent. */
+export const createUserSchema = inviteUserSchema.extend({ password });
+
+export const userPasswordSchema = z.object({ userId: uuid, password });
+
 export const userStatusSchema = z.object({
   userId: uuid,
   status: z.enum(["active", "suspended", "removed"]),
@@ -23,4 +31,5 @@ export const roleSchema = z.object({
 });
 
 export type InviteUserValues = z.infer<typeof inviteUserSchema>;
+export type CreateUserValues = z.infer<typeof createUserSchema>;
 export type RoleValues = z.infer<typeof roleSchema>;

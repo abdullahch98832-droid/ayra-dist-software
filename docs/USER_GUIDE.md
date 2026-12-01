@@ -29,7 +29,7 @@ Do these in this order.
 6. **Order takers** and **Suppliers** — choose the employee, or create a new one there.
 7. **Customers** — every shop, its order taker, credit limit and opening balance. Distributors of other cities are customers too.
 8. **Inventory → Opening and adjustments** — the stock you already have, with its cost.
-9. **Users** — invite the people who sign in, with a role.
+9. **Users** — the people who sign in, with a role. **Create user** sets their email and password at once: they can sign in straight away and no email is sent. **Invite by email** still sends them a link to choose their own password.
 
 ## 2. Every day: from Ayra to the shop
 
@@ -166,7 +166,7 @@ Every invoice, challan, receipt, purchase order, statement, slip and report has 
 | Driver | His own deliveries |
 | Accountant, Warehouse | Accounts; stock and dispatch |
 
-Roles can be changed under **Roles**. For a supplier who uses the phone: **Users → Invite**, role *Supplier*, and link him to his employee record.
+Roles can be changed under **Roles**. For a supplier who uses the phone: **Users → Create user**, role *Supplier*, and link him to his employee record. To give anyone a new password, open the user's menu (⋯) and choose **Set password**; no email is involved.
 
 ## 10. Useful habits
 

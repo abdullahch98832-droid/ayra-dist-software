@@ -8,13 +8,17 @@ import { authorize } from "@/lib/auth/session";
 import { getSiteUrl } from "@/lib/site-url";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { inviteUserSchema, userStatusSchema } from "@/lib/validation/admin";
+import { createUserSchema, inviteUserSchema, userPasswordSchema, userStatusSchema } from "@/lib/validation/admin";
 
 // Pattern: authorize on the server, change access in the database with the
 // caller's own session (RLS and function checks apply again), then use the
 // secret key only for Supabase Auth operations that have no database equivalent.
 
 const BAN_FOREVER = "876000h";
+
+/** Supabase Auth refused with its own reason (a weak password, for example): show that reason. */
+const authRefusal = (error: { status?: number; message?: string } | null): ActionResult<never> =>
+  error?.status && error.status >= 400 && error.status < 500 && error.message ? { ok: false, code: "rule", message: error.message } : toActionError(error);
 
 export async function inviteUserAction(values: unknown): Promise<ActionResult> {
   try {
@@ -43,6 +47,58 @@ export async function inviteUserAction(values: unknown): Promise<ActionResult> {
       return toActionError(assigned.error ?? linked.error);
     }
     refresh();
+    return { ok: true };
+  } catch (error) {
+    return toActionError(error);
+  }
+}
+
+/** Creates a working account with a password the administrator chose; no email is sent. */
+export async function createUserAction(values: unknown): Promise<ActionResult> {
+  try {
+    await authorize("users.manage");
+    const parsed = createUserSchema.safeParse(values);
+    if (!parsed.success) return validationError(parsed.error);
+    const { email, fullName, roleId, employeeId, password } = parsed.data;
+
+    const admin = createAdminClient();
+    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name: fullName } });
+    if (error || !data.user) {
+      return error?.code === "email_exists" ? { ok: false, code: "duplicate" } : authRefusal(error);
+    }
+
+    const supabase = await createClient();
+    const assigned = await supabase.rpc("admin_assign_role", { p_user_id: data.user.id, p_role_id: roleId });
+    const linked = employeeId && !assigned.error
+      ? await supabase.rpc("admin_link_employee", { p_user_id: data.user.id, p_employee_id: employeeId })
+      : { error: null };
+    if (assigned.error || linked.error) {
+      // No account is left behind without the intended access.
+      await admin.auth.admin.deleteUser(data.user.id);
+      return toActionError(assigned.error ?? linked.error);
+    }
+    refresh();
+    return { ok: true };
+  } catch (error) {
+    return toActionError(error);
+  }
+}
+
+/** Sets a user's password directly; an invited user who never finished signing up can then sign in. */
+export async function setUserPasswordAction(values: unknown): Promise<ActionResult> {
+  try {
+    await authorize("users.manage");
+    const parsed = userPasswordSchema.safeParse(values);
+    if (!parsed.success) return validationError(parsed.error);
+    // Only people this administrator can see in the user list.
+    const supabase = await createClient();
+    const { data: users, error: listError } = await supabase.rpc("admin_list_users");
+    if (listError) return toActionError(listError);
+    const user = users.find((u) => u.id === parsed.data.userId);
+    if (!user) return { ok: false, code: "notFound" };
+    if (user.status === "removed") return { ok: false, code: "rule", message: "This user's access was removed; reactivate them first" };
+    const { error } = await createAdminClient().auth.admin.updateUserById(parsed.data.userId, { password: parsed.data.password, email_confirm: true });
+    if (error) return authRefusal(error);
     return { ok: true };
   } catch (error) {
     return toActionError(error);
