@@ -1,8 +1,9 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AUTH_CONFIG } from "@/config/auth";
+import { recordSignIn } from "@/lib/auth/sign-in-log";
 import { LOCALE_COOKIE, parseLocale } from "@/i18n/config";
 import type { ActionResult } from "@/lib/action-result";
 import { validationError } from "@/lib/actions";
@@ -37,6 +38,7 @@ export async function signInAction(values: unknown, next?: string): Promise<Acti
   if (error || !data.user) return { ok: false, code: "rule", message: "invalidCredentials" };
 
   await startSessionClock();
+  await recordSignIn(supabase, "sign_in", await headers());
   const { data: profile } = await supabase.from("profiles").select("locale").eq("id", data.user.id).maybeSingle();
   if (profile) {
     (await cookies()).set(LOCALE_COOKIE, parseLocale(profile.locale), { path: "/", maxAge: 365 * 24 * 3600, sameSite: "lax" });
@@ -46,6 +48,7 @@ export async function signInAction(values: unknown, next?: string): Promise<Acti
 
 export async function signOutAction() {
   const supabase = await createClient();
+  await recordSignIn(supabase, "sign_out", await headers());
   await supabase.auth.signOut();
   const store = await cookies();
   store.delete(AUTH_CONFIG.activityCookie);

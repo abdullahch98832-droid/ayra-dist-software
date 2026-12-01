@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { AUTH_CONFIG } from "@/config/auth";
 import { sessionTimeoutReason } from "@/lib/auth/session-timeout";
+import { recordSignIn } from "@/lib/auth/sign-in-log";
 import { getSupabasePublicEnv } from "./env";
 
 const IDLE_MS = AUTH_CONFIG.idleTimeoutMinutes * 60_000;
@@ -60,6 +61,7 @@ export async function updateSession(request: NextRequest) {
   const reason = sessionTimeoutReason(now, lastActivity, startedAt, { idleMs: IDLE_MS, absoluteMs: ABSOLUTE_MS });
 
   if (reason) {
+    await recordSignIn(supabase, "timed_out", request.headers);
     await supabase.auth.signOut();
     const res = redirectTo(request, response, AUTH_CONFIG.loginPath, { reason });
     res.cookies.delete(AUTH_CONFIG.activityCookie);

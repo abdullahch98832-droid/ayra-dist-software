@@ -91,7 +91,7 @@ If the shop pays into the bank, choose the bank account instead and enter the re
 
 ### Insights and administration
 - **Reports** — all reports (section 7).
-- **Users, Roles, Access history, Settings** — who signs in, what they may do, what was changed.
+- **Users, Roles, Access history, Settings** — who signs in, what they may do, what was changed. **Access history** shows who signed in and out and when (with the browser and IP), who added, changed, posted, voided or removed each entry, and changes to users and roles.
 
 ## 4. Payments
 

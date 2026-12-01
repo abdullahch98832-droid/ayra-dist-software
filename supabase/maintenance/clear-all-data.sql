@@ -27,7 +27,7 @@ declare
     'financial_account_bank_details', 'financial_accounts', 'fund_transfers', 'goods_receipt_items', 'goods_receipts',
     'inventory_valuation', 'journal_entries', 'journal_entry_lines', 'order_takers', 'payroll_items', 'payroll_runs',
     'product_categories', 'product_units', 'products', 'purchase_order_items', 'purchase_orders', 'salary_payments',
-    'sales_invoice_items', 'sales_invoices', 'sales_order_items', 'sales_orders', 'sol_deliveries', 'sol_delivery_items',
+    'sales_invoice_items', 'sales_invoices', 'sales_order_items', 'sales_orders', 'sign_in_events', 'sol_deliveries', 'sol_delivery_items',
     'sol_job_items', 'sol_jobs', 'sol_return_items', 'sol_returns', 'sol_services', 'sol_trips', 'stock_adjustment_items',
     'stock_adjustments', 'stock_balances', 'stock_count_items', 'stock_counts', 'stock_movements', 'stock_transfer_items',
     'stock_transfers', 'supplier_invoice_receipts', 'supplier_invoices', 'supplier_payment_allocations',

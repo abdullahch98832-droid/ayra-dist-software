@@ -2549,6 +2549,23 @@ export type Database = {
           }
         ]
       }
+      sign_in_events: {
+        Row: {
+          id: number
+          occurred_at: string
+          user_id: string
+          kind: string
+          ip: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          kind: string
+          ip?: string | null
+          user_agent?: string | null
+        }
+        Update: { [key: string]: never }
+        Relationships: []
+      }
       sol_deliveries: {
         Row: {
           id: string
@@ -4718,6 +4735,29 @@ export type Database = {
         }
         Returns: Json
       }
+      entry_history: {
+        Args: {
+          p_from: string
+          p_to: string
+          p_user_id?: string
+          p_table?: string
+        }
+        Returns: {
+          id: number
+          occurred_at: string
+          user_id: string
+          full_name: string
+          table_name: string
+          record_id: string
+          action: string
+          label: string
+          amount: number
+          status_from: string
+          status_to: string
+          reason: string
+          changed: string[]
+        }[]
+      }
       expense_register: {
         Args: {
           p_from: string
@@ -6309,6 +6349,23 @@ export type Database = {
           p_allocations: Json
         }
         Returns: string
+      }
+      sign_in_history: {
+        Args: {
+          p_from: string
+          p_to: string
+          p_user_id?: string
+        }
+        Returns: {
+          id: number
+          occurred_at: string
+          user_id: string
+          full_name: string
+          email: string
+          kind: string
+          ip: string
+          user_agent: string
+        }[]
       }
       sol_summary: {
         Args: {

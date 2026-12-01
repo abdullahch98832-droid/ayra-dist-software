@@ -1,6 +1,6 @@
 # Security Plan
 
-> **Status:** implemented in migrations `…101000_security.sql` and `…20261124100000_access_control.sql`, the Next.js proxy and server actions. Verified by 251 database tests (`npm run test:db`) and 143 unit tests including server-action authorization (`npm test`). HTTP-level tests against a real Supabase project exist (`npm run test:api`) but have **not been run yet** — they need a separate test project.
+> **Status:** implemented in migrations `…101000_security.sql` and `…20261124100000_access_control.sql`, the Next.js proxy and server actions. Verified by 253 database tests (`npm run test:db`) and 152 unit tests including server-action authorization (`npm test`). HTTP-level tests against a real Supabase project exist (`npm run test:api`) but have **not been run yet** — they need a separate test project.
 
 ## Roles
 
@@ -58,7 +58,7 @@ Because clients cannot read hidden columns, `select=*` on `product_units`, `sale
 
 ## Audit
 
-Every insert/update/delete on business and access tables goes to `audit_logs` (who, when, before/after). Access History (`v_access_audit`) shows user, role and permission changes and exported reports. Audit rows cannot be modified.
+Every insert/update/delete on business and access tables goes to `audit_logs` (who, when, before/after). Access History has three tabs: **Sign-ins** (`sign_in_events`: each sign-in, sign-out and inactivity sign-out with time, browser and IP; a user can only add their own, nobody can change or remove one, only `audit.view` reads them via `sign_in_history`), **Entries** (`entry_history` over `audit_logs`: who added, changed, posted, voided or removed a document; amounts only of money documents, never costs or salaries) and **Access changes** (`v_access_audit`: user, role and permission changes and exported reports). Audit rows cannot be modified.
 
 ## Storage
 

@@ -1,4 +1,4 @@
--- Read-only. Compares this database with the migrations up to 20261209100000_am_traders.sql.
+-- Read-only. Compares this database with the migrations up to 20261210100000_activity_history.sql.
 -- Result "ok" = identical. Any other row names something that differs or is missing.
 with expected(kind, name, hash) as (values
   ('columns', 'public.account_openings', 'bfd02c1e3aabcacb1fc52284325eea16'),
@@ -54,6 +54,7 @@ with expected(kind, name, hash) as (values
   ('columns', 'public.sales_invoices', '23937a948f539d64af23a54c229834c9'),
   ('columns', 'public.sales_order_items', '1acd0bd7e7643c84903a3df14c4cbe6d'),
   ('columns', 'public.sales_orders', 'de36e2e9982cf551b42d33c3d59d3e7d'),
+  ('columns', 'public.sign_in_events', '64722c17613ee5730f1ad54e06e1fe9a'),
   ('columns', 'public.sol_deliveries', 'c23525dbd4a6242c88b0a04efbff7992'),
   ('columns', 'public.sol_delivery_items', '82333a13e6a228daf43e3f2724666bf3'),
   ('columns', 'public.sol_job_items', '0320912eacc4c1c5d02a842dda841a00'),
@@ -139,7 +140,9 @@ with expected(kind, name, hash) as (values
   ('function', 'private.driver_sees_order(uuid)', 'fe27759ad490c7b0b211c64b5aae4c45'),
   ('function', 'private.employee_account_balance(uuid, text)', 'f740a39d64fc76f91eb7d6391172d0ed'),
   ('function', 'private.employee_label(uuid)', 'e92cee987c14a9d49e5d13b3a23feae0'),
+  ('function', 'private.entry_bookkeeping()', '0815ea4ce6e5a4a5977d459ac4b97aed'),
   ('function', 'private.entry_party(uuid)', 'a30a1d2899edf24cdf50579512f0129e'),
+  ('function', 'private.entry_tables()', 'f7a1a188c7f3d8fd95e43bc517389424'),
   ('function', 'private.expense_problem(expenses)', 'f0e8f5b75239cfe1480a04c002beccc6'),
   ('function', 'private.financial_gl(uuid)', 'ba07d6df05a7c708c80895efbc25ed61'),
   ('function', 'private.first_person_account()', '8c7b2b6c8ca033d039fa5d2482b9e437'),
@@ -284,6 +287,7 @@ with expected(kind, name, hash) as (values
   ('function', 'public.dispatch_sol_delivery(uuid)', 'de929d63966b18e887cf701d0fbaa319'),
   ('function', 'public.document_data(text, uuid)', 'd68e0ee9205f90eb2c20d93aef773de8'),
   ('function', 'public.document_statement(text, uuid, date, date)', 'fd9abc25be8558d1306ba8754ee212f5'),
+  ('function', 'public.entry_history(date, date, uuid, text)', '069108591ce072de42fa141b830c6cbd'),
   ('function', 'public.expense_register(date, date, uuid, text)', 'afd4b420305d3910a0c91c6f508b053c'),
   ('function', 'public.general_ledger(uuid, date, date)', '5407555014f73b6c0f5834be34811332'),
   ('function', 'public.income_statement(date, date)', '09c7cea4b47e0cdd722f8c0f73e506ea'),
@@ -407,6 +411,7 @@ with expected(kind, name, hash) as (values
   ('function', 'public.send_back_sales_order(uuid, text)', '02544f23256991f1b17f8ae26574e92e'),
   ('function', 'public.set_sol_job_status(uuid, sol_job_status)', '0875f5d9d3f9361f70d8d65eb8124679'),
   ('function', 'public.settle_invoices(uuid, jsonb)', 'bce9464f7e39481890516d4ae265a156'),
+  ('function', 'public.sign_in_history(date, date, uuid)', '95242cb29f3b8b147893ab75e9df9282'),
   ('function', 'public.sol_summary(date, date)', '9dbcfe92f4198ac7d2b8b02153eb6e59'),
   ('function', 'public.start_bank_reconciliation(uuid, jsonb)', '13565149f068c32bf4bbf739556f14ee'),
   ('function', 'public.start_picking(uuid)', '55bc59c6baf33082c01fb9b85e7f9387'),
@@ -569,6 +574,8 @@ with expected(kind, name, hash) as (values
   ('policy', 'public.sales_orders: insert', '5866aaddd662389350210cc4cc46681f'),
   ('policy', 'public.sales_orders: select', '5b96b3d4eba3eb5a89d721ad9fafd460'),
   ('policy', 'public.sales_orders: update', '45713feab0ae8b926db0ffa81522e4c0'),
+  ('policy', 'public.sign_in_events: sign_in_events_audit_select', '9384d97feb6f255bebd019895eb473e4'),
+  ('policy', 'public.sign_in_events: sign_in_events_own_insert', '00de90b92600cae9040cb9752780262e'),
   ('policy', 'public.sol_deliveries: select', 'dc8e70d567800f8be6c2474d7ab96edd'),
   ('policy', 'public.sol_delivery_items: select', 'fd2c83872175aabb7006450a47776be3'),
   ('policy', 'public.sol_job_items: select', 'dc8e70d567800f8be6c2474d7ab96edd'),
