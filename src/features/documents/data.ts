@@ -25,7 +25,7 @@ export const documentSchema = z.object({
   destination: z.string().nullish(), job: z.union([z.string(), z.object({ number: z.string(), contract: amount, paid: amount.optional(), outstanding: amount.optional() })]).nullish(),
   job_date: z.string().nullish(), completion_date: z.string().nullish(), description: z.string().nullish(), address: z.string().nullish(), contact: z.string().nullish(), contact_phone: z.string().nullish(),
   responsible: label.optional(), type: label.optional(), method: z.string().nullish(), payer_account: z.string().nullish(), void_reason: z.string().nullish(), account: z.string().nullish(), collector: label.optional(),
-  recorded_by: z.string().nullish(), approved_by: z.string().nullish(), payee: z.string().nullish(), receipt: z.boolean().optional(), no_receipt_reason: z.string().nullish(), category: label.optional(),
+  recorded_by: z.string().nullish(), approved_by: z.string().nullish(), title: z.string().nullish(), payee: z.string().nullish(), receipt: z.boolean().optional(), no_receipt_reason: z.string().nullish(), category: label.optional(),
   employee: z.object({ code: z.string(), en: z.string(), ur: z.string().nullable(), title: z.string().nullable(), advances: amount }).nullish(), balance: amount.nullish(),
   direction: z.enum(["in", "out"]).optional(), type_key: z.string().optional(), people: z.array(person).optional(),
   lines: z.array(line).optional(), payments: z.array(payment).optional(), totals: z.record(z.string(), amount).optional(),

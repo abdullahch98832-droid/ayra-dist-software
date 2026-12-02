@@ -7,8 +7,8 @@ import type { ProductOption, UnitOption } from "@/features/catalog/types";
 import { useI18n } from "@/i18n/context";
 import { fill } from "@/i18n/format";
 import { cn } from "@/lib/utils";
-import { formatPaisa, type Paisa } from "@/lib/utils/money";
-import { parseQuantity } from "@/lib/utils/quantity";
+import { formatPaisa, parseRupees, type Paisa } from "@/lib/utils/money";
+import { convertPrice, parseQuantity } from "@/lib/utils/quantity";
 import { NativeSelect, useMessage } from "@/components/forms/field";
 import { Ltr } from "@/components/shared/bidi";
 import { formatNumber } from "@/components/shared/format";
@@ -27,8 +27,10 @@ export interface LineColumn {
   /** Choices of a `select`. */
   options?: { value: string; label: string }[];
   hint?: string;
-  /** Show the entered quantity in base units below the field. */
+  /** Show the entered quantity in base units below the field (and in whole boxes when entered in pieces). */
   showBase?: boolean;
+  /** Under a price: the same price in the product's other units, such as per piece and per carton. */
+  perUnit?: boolean;
   /** Warning under the field, for example when more than ordered is received. */
   warn?: (line: LineValues, product: ProductOption | undefined) => string | undefined;
 }
@@ -38,7 +40,7 @@ export interface LineColumn {
  * One card per line; fields sit side by side when there is room.
  */
 export function LineEditor({
-  products: initialProducts, columns, newLine, amount, uniqueProducts = false, lockProducts = false, lockUnits = lockProducts, unitChange, info, totals,
+  products: initialProducts, columns, newLine, amount, uniqueProducts = false, lockProducts = false, lockUnits = lockProducts, addMore = false, removable, unitChange, info, totals,
 }: {
   products: ProductOption[];
   columns: LineColumn[];
@@ -48,6 +50,10 @@ export function LineEditor({
   uniqueProducts?: boolean;
   /** Lines come from another document: products cannot be changed or added. */
   lockProducts?: boolean;
+  /** With locked lines, other products may still be added (they can be removed again). */
+  addMore?: boolean;
+  /** Which lines may be removed; by default all, unless the products are locked. */
+  removable?: (line: LineValues) => boolean;
   lockUnits?: boolean;
   /** Values to write when the unit changes. By default prices follow the unit and unknown prices are cleared. */
   unitChange?: (line: LineValues, next: UnitOption, previous: UnitOption | undefined, product: ProductOption) => Record<string, string>;
@@ -77,10 +83,15 @@ export function LineEditor({
     <section className="rounded-2xl border bg-card shadow-card">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
         <h2 className="text-base font-semibold text-navy">{t.documents.lines}</h2>
-        {!lockProducts && <ProductPicker onPick={add} />}
+        {(!lockProducts || addMore) && <ProductPicker onPick={add} />}
       </header>
       {linesError && <p role="alert" className="px-5 pt-4 text-sm text-destructive">{message(linesError)}</p>}
-      {fields.length === 0 && <p className="px-5 py-10 text-center text-sm text-muted-foreground">{t.documents.noLines}</p>}
+      {fields.length === 0 && (
+        <div className="grid justify-items-center gap-3 px-5 py-10 text-center">
+          <p className="text-sm text-muted-foreground">{t.documents.noLines}</p>
+          {(!lockProducts || addMore) && <ProductPicker onPick={add} />}
+        </div>
+      )}
       <ol className="divide-y">
         {fields.map((field, index) => {
           const line = lines[index] ?? field;
@@ -148,6 +159,34 @@ export function LineEditor({
                           {fill(t.documents.inBaseUnits, { quantity: formatNumber(entered * BigInt(unit.factor), locale), unit: local(base.nameEn, base.nameUr) })}
                         </p>
                       )}
+                      {c.showBase && product && unit && unit.factor === 1 && entered !== null && (() => {
+                        // Entered in pieces: also say how many whole boxes that is.
+                        const box = product.units.filter((u) => u.factor > 1).toSorted((x, y) => y.factor - x.factor)[0];
+                        if (!box || entered < BigInt(box.factor)) return null;
+                        const whole = entered / BigInt(box.factor);
+                        const rest = entered % BigInt(box.factor);
+                        return (
+                          <p className="text-xs text-muted-foreground">
+                            {fill(t.documents.inBoxes, { quantity: formatNumber(whole, locale), unit: local(box.nameEn, box.nameUr) })}
+                            {rest > BigInt(0) && ` ${fill(t.documents.andPieces, { quantity: formatNumber(rest, locale), unit: local(unit.nameEn, unit.nameUr) })}`}
+                          </p>
+                        );
+                      })()}
+                      {c.perUnit && product && unit && (() => {
+                        let price: Paisa;
+                        try {
+                          price = parseRupees(line[c.key] ?? "");
+                        } catch {
+                          return null;
+                        }
+                        const others = product.units.filter((u) => u.unitId !== unit.unitId);
+                        if (others.length === 0) return null;
+                        return (
+                          <p className="text-xs text-muted-foreground">
+                            {others.map((u) => fill(t.documents.pricePer, { price: formatPaisa(convertPrice(price, BigInt(unit.factor), BigInt(u.factor)), locale), unit: local(u.nameEn, u.nameUr) })).join(" · ")}
+                          </p>
+                        );
+                      })()}
                     </div>
                   );
                 })}
@@ -159,7 +198,7 @@ export function LineEditor({
                     <Ltr className="font-semibold tabular-nums">{lineAmount === null || lineAmount === undefined ? "—" : formatPaisa(lineAmount, locale)}</Ltr>
                   </p>
                 )}
-                {!lockProducts && (
+                {(removable ? removable(line) : !lockProducts) && (
                   <Button type="button" variant="ghost" size="icon" className="ms-auto text-muted-foreground hover:text-destructive" aria-label={`${t.documents.removeLine}: ${product?.nameEn ?? ""}`} onClick={() => remove(index)}>
                     <Trash2 />
                   </Button>

@@ -48,7 +48,7 @@ export default async function NewReceiptPage({ params, searchParams }: PageProps
           </SectionCard>
         )}
         <ReceiptForm
-          key={order?.id ?? "none"}
+          key={order?.id ?? "none"} poster={can(ctx, "purchasing.post")}
           flow={flow} receiptId={null} order={order ? { id: order.id, docNo: order.doc_no } : null} suppliers={suppliers} warehouses={warehouses} products={products}
           orderLines={due.map((l) => ({ orderItemId: l.id, factor: l.factor, price: toDbAmount(toPaisa(l.unit_price)), remainingBase: remaining(l.id) }))}
           defaults={{

@@ -206,6 +206,21 @@ describe("expense vouchers", () => {
     await checks();
   });
 
+  it("can have a name of their own, kept when edited and printed on the voucher", async () => {
+    const id = await voucher(b.admin, "WATER", "120.00", { title: "  Water tanker for the warehouse " });
+    const title = async () => one(await db.sql("select title from public.expenses where id = $1", [id])).title;
+    expect(await title()).toBe("Water tanker for the warehouse");
+    const entry = one(await db.sql("select journal_entry_id j from public.expenses where id = $1", [id])).j;
+    await call(b.admin, "update_expense", id, json({ category_id: cats.WATER, amount: "120.00", financial_account_id: cash, method: "cash", payee: "Vendor", description: "Test", title: "Water tanker" }));
+    expect(await title()).toBe("Water tanker");
+    // A new name is not a new entry in the accounts.
+    expect(one(await db.sql("select journal_entry_id j from public.expenses where id = $1", [id])).j).toBe(entry);
+    expect(one(await db.sql("select private.doc_expense($1) d", [id])).d).toMatchObject({ title: "Water tanker" });
+    await call(b.admin, "update_expense", id, json({ category_id: cats.WATER, amount: "120.00", financial_account_id: cash, method: "cash", payee: "Vendor", description: "Test", title: "" }));
+    expect(await title()).toBeNull();
+    await expect(voucher(b.admin, "WATER", "1", { title: "x".repeat(121) })).rejects.toMatchObject({ code: "23514" });
+  });
+
   it("leave salaries to payroll, so that they are counted once", async () => {
     await expect(voucher(b.admin, "SALARIES", "100")).rejects.toThrow(/recorded in Payroll/);
     const id = await voucher(await db.createUser("data_entry"), "WATER", "10");

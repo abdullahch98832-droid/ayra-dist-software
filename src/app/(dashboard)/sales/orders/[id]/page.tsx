@@ -46,7 +46,9 @@ export default async function OrderPage({ params }: PageProps<"/sales/orders/[id
   const summary = submitted && approver ? await loadCustomerSummary(order.customer_id) : null;
   const available = summary?.credit_available === undefined ? null : toPaisa(summary.credit_available);
   const over = available !== null && total > available;
-  const taker = (await takerNames()).get(order.order_taker_id ?? "");
+  const people = await takerNames();
+  const taker = people.get(order.order_taker_id ?? "");
+  const supplier = order.supplied_by ? people.get(order.supplied_by) : undefined;
   const unpaid = order.invoices.find((i) => (i.outstanding ?? 0) > 0);
   const gross = sumPaisa(order.sales_order_items.map((l) => BigInt(l.quantity) * toPaisa(l.unit_price)));
   const discount = gross - total;
@@ -96,6 +98,7 @@ export default async function OrderPage({ params }: PageProps<"/sales/orders/[id
             { label: t.customers.address, value: order.customer && [order.customer.address, order.customer.area, order.customer.city].filter(Boolean).join(", ") },
             { label: t.customers.phone, value: order.customer?.phone && <Ltr>{order.customer.phone}</Ltr> },
             { label: s.orderTaker, value: taker && local(taker.nameEn, taker.nameUr) },
+            { label: t.supply.supplier, value: supplier && local(supplier.nameEn, supplier.nameUr) },
             { label: s.orderDate, value: formatDate(order.order_date, locale) },
             { label: s.deliveryDate, value: formatDate(order.required_date, locale) },
             { label: d.warehouse, value: local(order.warehouse.name_en, order.warehouse.name_ur) },

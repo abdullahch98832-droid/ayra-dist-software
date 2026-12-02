@@ -13,6 +13,12 @@ import { createClient } from "@/lib/supabase/server";
 const QUEUE_LIMIT = 300;
 export const MOVEMENT_PAGE = 50;
 
+/** Per product: at the start of the period, received, returned, sold and remaining (base units). */
+export async function loadStockSummary(period: { from: string; to: string }, warehouseId: string | null) {
+  const supabase = await createClient();
+  return fetchAll((from, to) => supabase.rpc("stock_summary", { p_from: period.from, p_to: period.to, p_warehouse_id: sqlNull(warehouseId) }).range(from, to));
+}
+
 export async function loadStock(warehouseId: string | null, categoryId: string | null) {
   const supabase = await createClient();
   return fetchAll((from, to) => supabase.rpc("report_stock", { p_warehouse_id: sqlNull(warehouseId), p_category_id: sqlNull(categoryId) }).range(from, to));
@@ -184,7 +190,7 @@ export async function loadDispatchQueue() {
 export async function loadDispatchOrder(id: string) {
   const supabase = await createClient();
   const { data, error } = await supabase.from("sales_orders").select(
-    "id, doc_no, order_date, required_date, status, notes, customer:customers!sales_orders_customer_id_fkey(name, name_ur, address, city, phone), warehouse:warehouses!sales_orders_warehouse_id_fkey(name_en, name_ur), sales_order_items(id, factor, quantity, base_quantity, reserved_base_quantity, dispatched_base_quantity, product:products!sales_order_items_product_id_fkey(sku, name_en, name_ur), unit:units!sales_order_items_unit_id_fkey(name_en, name_ur))"
+    "id, doc_no, order_date, required_date, status, notes, supplied_by, customer:customers!sales_orders_customer_id_fkey(name, name_ur, address, city, phone), warehouse:warehouses!sales_orders_warehouse_id_fkey(name_en, name_ur), sales_order_items(id, factor, quantity, base_quantity, reserved_base_quantity, dispatched_base_quantity, product:products!sales_order_items_product_id_fkey(sku, name_en, name_ur), unit:units!sales_order_items_unit_id_fkey(name_en, name_ur))"
   ).eq("id", id).maybeSingle();
   if (error) throw error;
   return data;

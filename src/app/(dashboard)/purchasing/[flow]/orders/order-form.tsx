@@ -58,7 +58,7 @@ export function OrderForm({ flow, orderId, defaults, suppliers, warehouses, prod
             </FormSection>
             <LineEditor
               products={products}
-              columns={[{ key: "quantity", label: d.quantity, kind: "quantity", showBase: true }, { key: "price", label: d.unitCost, kind: "money" }]}
+              columns={[{ key: "quantity", label: d.quantity, kind: "quantity", showBase: true }, { key: "price", label: d.unitCost, kind: "money", perUnit: true }]}
               newLine={(product, unit) => ({ productId: product.id, unitId: unit.unitId, quantity: "", price: unit.purchasePrice ?? "" })}
               amount={(l) => amountOf([l.quantity], l.price)}
             />

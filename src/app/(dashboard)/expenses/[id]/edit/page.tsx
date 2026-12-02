@@ -37,7 +37,7 @@ export default async function EditExpensePage({ params }: PageProps<"/expenses/[
         accounts={accounts.filter((a) => a.isActive || a.id === e.financial_account_id).map((a) => ({ id: a.id, label: accountLabel(a) }))} categories={categories}
         vehicles={vehicles.map((v) => ({ id: v.id, label: `${v.registration_no} · ${v.name}` }))} jobs={jobs.map((j) => ({ id: j.id, label: `${j.number} · ${local(j.nameEn, j.nameUr)}` }))}
         defaults={{
-          date: e.expense_date, categoryId: e.category_id, amount: toDbAmount(toPaisa(e.amount)), accountId: e.financial_account_id, method: (e.method ?? "cash") as ExpenseValues["method"], reference: e.reference ?? "", payee: e.payee ?? "",
+          date: e.expense_date, categoryId: e.category_id, title: e.title ?? "", amount: toDbAmount(toPaisa(e.amount)), accountId: e.financial_account_id, method: (e.method ?? "cash") as ExpenseValues["method"], reference: e.reference ?? "", payee: e.payee ?? "",
           description: e.description ?? "", vehicleId: e.vehicle_id ?? "", jobId: e.sol_job_id ?? "", litres: e.litres === null ? "" : String(e.litres), odometer: e.odometer === null ? "" : String(e.odometer),
           receiptPath: e.receipt_path ?? "", noReceiptReason: e.no_receipt_reason ?? "", requestId: crypto.randomUUID(), contributors: readContributors(e.contributors),
         }}

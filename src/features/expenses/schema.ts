@@ -8,7 +8,7 @@ export const EXPENSE_STATUSES = ["draft", "posted", "rejected", "void"] as const
 export type ExpenseStatus = (typeof EXPENSE_STATUSES)[number];
 
 export const expenseSchema = z.object({
-  date: isoDate, categoryId: requiredId, amount: positiveMoney, accountId: requiredId, method: z.enum(EXPENSE_METHODS), reference: text(120), payee: requiredText(120), description: requiredText(500),
+  date: isoDate, categoryId: requiredId, title: text(120), amount: positiveMoney, accountId: requiredId, method: z.enum(EXPENSE_METHODS), reference: text(120), payee: requiredText(120), description: requiredText(500),
   vehicleId: optionalId, jobId: optionalId, litres: optionalDecimal, odometer: optionalQuantity, receiptPath: text(200), noReceiptReason: text(200), requestId: z.uuid(),
   contributors: contributorsField,
 }).superRefine((v, ctx) => {

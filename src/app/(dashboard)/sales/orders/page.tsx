@@ -31,9 +31,10 @@ export default async function OrdersPage({ searchParams }: PageProps<"/sales/ord
         caption={s.tabs.orders}
         rows={rows.map((o) => {
           const taker = names.get(o.order_taker_id ?? "");
+          const supplier = o.supplied_by ? names.get(o.supplied_by) : undefined;
           return {
             id: o.id, no: o.doc_no, noHref: `/sales/orders/${o.id}`, customer: o.customer ? local(o.customer.name, o.customer.name_ur) : null, city: o.customer?.city, date: o.order_date, required: o.required_date,
-            taker: taker ? local(taker.nameEn, taker.nameUr) : null, total: o.total_amount, status: o.status,
+            taker: taker ? local(taker.nameEn, taker.nameUr) : null, supplier: supplier ? local(supplier.nameEn, supplier.nameUr) : null, total: o.total_amount, status: o.status,
           };
         })}
         columns={[
@@ -42,6 +43,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/sales/ord
           { key: "date", label: t.documents.date, kind: "date", hideBelow: "lg" },
           { key: "required", label: s.deliveryDate, kind: "date", hideBelow: "xl" },
           ...(all ? [{ key: "taker", label: s.orderTaker, kind: "text" as const, hideBelow: "lg" as const }] : []),
+          ...(rows.some((o) => o.supplied_by) ? [{ key: "supplier", label: t.supply.supplier, kind: "text" as const, hideBelow: "xl" as const }] : []),
           { key: "total", label: t.documents.total, kind: "money" },
           { key: "status", label: t.common.status, kind: "status", options: orderOptions(t) },
         ]}

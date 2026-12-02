@@ -36,9 +36,9 @@ Do these in this order.
 | Step | Where | What you do |
 |---|---|---|
 | 1. Order from Ayra | Purchases from Ayra → Purchase orders | New order, products, prices, **Approve** |
-| 2. Goods arrive | Purchases from Ayra → Goods received | Open the order, **Receive against this order**, enter good, damaged and rejected, **Post**. Stock goes up and what you owe Ayra goes up |
+| 2. Goods arrive | Purchases from Ayra → Goods received | Open the order, **Receive against this order**, enter good, damaged and rejected, and save with **Add to stock now** ticked (or **Post** a draft later). Stock goes up and what you owe Ayra goes up. **Inventory → Received & sold** shows, per product, what came from Ayra, what was sold and what remains |
 | 3. Bill of Ayra | Purchases from Ayra → Bills | Enter the bill number and match the receipts |
-| 4. Shop orders | Sales → Orders | The order taker makes the order and submits it |
+| 4. Shop orders | Sales → Orders | The order taker makes the order and submits it. Choose the **Supplier** who will take it to the shop (optional; dispatch starts with this supplier) |
 | 5. Approve | Sales → Orders | Office approves. The stock is kept for this shop |
 | 6. Pack | Inventory → Dispatch | **Start picking**, print the pick list |
 | 7. Send | Inventory → Dispatch | **Choose the supplier**, vehicle and driver, **Dispatch**. The invoice is made by itself |

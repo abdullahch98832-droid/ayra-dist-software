@@ -6,6 +6,7 @@ const supply: typeof en = {
   supplier: "سپلائر",
   all: "تمام سپلائرز",
   none: "کوئی سپلائر نہیں",
+  notChosen: "ابھی منتخب نہیں",
   add: "سپلائر شامل کریں",
   edit: "سپلائر میں ترمیم",
   details: "سپلائر کی تفصیل",

@@ -56,7 +56,7 @@ export function ReturnForm({ flow, returnId, defaults, suppliers, warehouses, pr
             </FormSection>
             <LineEditor
               products={products}
-              columns={[{ key: "quantity", label: d.quantity, kind: "quantity", showBase: true }, { key: "price", label: t.purchasing.creditPrice, kind: "money" }]}
+              columns={[{ key: "quantity", label: d.quantity, kind: "quantity", showBase: true }, { key: "price", label: t.purchasing.creditPrice, kind: "money", perUnit: true }]}
               newLine={(product, unit) => ({ productId: product.id, unitId: unit.unitId, quantity: "", price: unit.purchasePrice ?? "" })}
               amount={(l) => amountOf([l.quantity], l.price)}
             />

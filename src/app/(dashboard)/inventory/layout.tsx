@@ -18,6 +18,7 @@ export default async function InventoryLayout({ children }: LayoutProps<"/invent
         items={[
           ...(stock ? [
             { href: "/inventory", label: tabs.stock, exact: true },
+            { href: "/inventory/summary", label: tabs.summary },
             { href: "/inventory/movements", label: tabs.movements },
             { href: "/inventory/transfers", label: tabs.transfers },
             { href: "/inventory/counts", label: tabs.counts },

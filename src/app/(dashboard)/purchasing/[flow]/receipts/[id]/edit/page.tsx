@@ -29,7 +29,7 @@ export default async function EditReceiptPage({ params }: PageProps<"/purchasing
   return (
     <>
       <PageHeader title={`${t.documents.edit} ${receipt.doc_no}`} breadcrumbs={[{ label: t.purchasing.tabs.receipts, href: flowPath(flow, "receipts") }]} />
-      <ReceiptForm
+      <ReceiptForm poster={can(ctx, "purchasing.post")}
         flow={flow} receiptId={id} order={receipt.order ? { id: receipt.order.id, docNo: receipt.order.doc_no } : null} suppliers={suppliers} warehouses={warehouses} products={products}
         orderLines={(order?.purchase_order_items ?? []).map((l) => ({
           orderItemId: l.id, factor: l.factor, price: toDbAmount(toPaisa(l.unit_price)), remainingBase: order?.progress.get(l.id)?.remaining_base ?? 0,

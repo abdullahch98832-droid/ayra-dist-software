@@ -606,6 +606,7 @@ const ur: Dictionary = {
   distributor: distributorModule,
   supply: supplyModule,
   errors: {
+    damagedWarehouse: "خراب مال کے لیے گودام منتخب کریں",
     moreThanHeld: "پاس موجود نقد سے زیادہ",
     discountTooHigh: "لائن کی رقم سے زیادہ",
     heldCashOnly: "صرف نقد آرڈر ٹیکر کے پاس رہ سکتا ہے",

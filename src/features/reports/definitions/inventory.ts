@@ -1,6 +1,6 @@
 import "server-only";
-import { Boxes, Flame, History, PackageMinus, PackageX, Scale, Snail, BadgePercent } from "lucide-react";
-import { loadProductName, loadReconciliation, loadStock } from "@/features/inventory/queries";
+import { ArrowLeftRight, Boxes, Flame, History, PackageCheck, PackageMinus, PackageX, Scale, ShoppingCart, Snail, BadgePercent } from "lucide-react";
+import { loadProductName, loadReconciliation, loadStock, loadStockSummary } from "@/features/inventory/queries";
 import { OTHER_VENDORS } from "@/config/vendors";
 import { getDictionary } from "@/i18n";
 import { uuidParam } from "@/lib/page-context";
@@ -52,6 +52,37 @@ const movement = (kind: "fast" | "slow"): ReportDefinition => ({
 });
 
 export const inventoryReports: ReportDefinition[] = [
+  {
+    slug: "stock-summary", group: "inventory", title: bi((t) => t.stock.summary.title), hint: bi((t) => t.stock.summary.hint), icon: ArrowLeftRight, permissions: ["inventory.view"], dates: "period",
+    filters: warehouseFilter,
+    async load({ period, filter }) {
+      const rows = await loadStockSummary(period, filter("warehouse"));
+      const vendors = OTHER_VENDORS || rows.some((x) => x.from_vendors !== 0 || x.to_vendors !== 0);
+      const s = (key: keyof ReturnType<typeof getDictionary>["stock"]["summary"]) => bi((t) => t.stock.summary[key]);
+      return {
+        figures: [
+          { key: "received", label: s("receivedProducts"), value: { count: rows.filter((x) => x.from_company > 0).length }, icon: PackageCheck },
+          { key: "sold", label: s("soldProducts"), value: { count: rows.filter((x) => x.sold > 0).length }, icon: ShoppingCart },
+          { key: "left", label: s("inStock"), value: { count: rows.filter((x) => x.closing > 0).length }, icon: Boxes },
+        ],
+        tables: [{
+          key: "products", title: s("title"), search: ["name", "sku", "category"], empty: s("empty"),
+          rows: rows.map((x): ReportRow => ({
+            ...product(x), category: optional(x.category_en, x.category_ur), unit: name(x.unit_en, x.unit_ur), start: x.opening, fromCompany: x.from_company, fromVendors: x.from_vendors,
+            toCompany: x.to_company, toVendors: x.to_vendors, sold: x.sold, returns: x.customer_returns, other: x.other, left: x.closing,
+          })),
+          columns: [
+            productColumn, col("category", (t) => t.catalog.category, "text", xxl), unitColumn, col("start", (t) => t.stock.summary.atStart, "quantity", lg),
+            col("fromCompany", (t) => t.stock.summary.fromCompany, "quantity"), ...when(vendors, col("fromVendors", (t) => t.stock.summary.fromVendors, "quantity", xl)),
+            col("toCompany", (t) => t.stock.summary.toCompany, "quantity", xl), ...when(vendors, col("toVendors", (t) => t.stock.summary.toVendors, "quantity", xl)),
+            col("sold", (t) => t.stock.summary.sold, "quantity"), col("returns", (t) => t.stock.summary.customerReturns, "quantity", lg),
+            col("other", (t) => t.stock.summary.other, "quantity", xl), col("left", (t) => t.stock.summary.remaining, "quantity"),
+          ],
+        }],
+        notes: [s("otherHint")],
+      };
+    },
+  },
   {
     slug: "stock", group: "inventory", title: bi((t) => t.reports.stock), hint: bi((t) => t.reports.stockHint), icon: Boxes, permissions: ["inventory.view"], dates: "now",
     filters: async () => [...(await warehouseFilter()), ...(await categoryFilter())],

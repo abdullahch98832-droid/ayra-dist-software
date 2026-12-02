@@ -52,6 +52,7 @@ export function ExpenseForm({ save, openAfter, maxDate, defaults, accounts, cate
             <Field id="categoryId" label={x.category} required error={errors.categoryId?.message}>
               <NativeSelect id="categoryId" {...form.register("categoryId")}><option value="">{t.documents.choose}</option>{categories.map((c) => <option key={c.id} value={c.id}>{locale === "ur" && c.nameUr ? c.nameUr : c.nameEn}</option>)}</NativeSelect>
             </Field>
+            <Field id="title" label={x.expenseName} optional hint={x.expenseNameHint} error={errors.title?.message}><Input id="title" maxLength={120} {...form.register("title")} /></Field>
             <Field id="amount" label={x.amount} required error={errors.amount?.message}><MoneyInput id="amount" {...form.register("amount")} /></Field>
             <Field id="date" label={x.date} required error={errors.date?.message}><Input id="date" type="date" dir="ltr" max={latest} {...form.register("date")} /></Field>
             <SingleAccount form={form as unknown as ContributorsForm}>
@@ -143,3 +144,4 @@ function Receipt() {
     </>
   );
 }
+

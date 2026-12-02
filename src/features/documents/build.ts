@@ -245,7 +245,7 @@ function expenseVoucher(doc: DocumentData): DocModel {
     meta: [],
     blocks: [
       { type: "fields", rows: [
-        { label: L("date"), value: date(doc.date) }, { label: L("category"), value: named(doc.category) }, { label: L("payee"), value: text(doc.payee) }, { label: L("description"), value: text(doc.description) },
+        { label: L("date"), value: date(doc.date) }, ...meta({ label: L("expenseName"), value: text(doc.title) }), { label: L("category"), value: named(doc.category) }, { label: L("payee"), value: text(doc.payee) }, { label: L("description"), value: text(doc.description) },
         { label: L("method"), value: method(doc.method) }, ...meta({ label: L("account"), value: oneAccount(doc) }),
         ...meta({ label: L("reference"), value: code(doc.reference) }, { label: L("vehicle"), value: code(doc.vehicle) }, { label: L("job"), value: code(typeof doc.job === "string" ? doc.job : null) }),
         { label: L("receiptAttached"), value: doc.receipt ? { text: L("attached") } : text(doc.no_receipt_reason ?? L("noReceipt")) },

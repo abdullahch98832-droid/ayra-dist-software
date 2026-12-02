@@ -253,6 +253,8 @@ const sol = {
     none: "None",
   },
   expenses: {
+    expenseName: "Expense name",
+    expenseNameHint: "Your own name for this expense, for example Rent of December",
     title: "Expenses",
     subtitle: "Fuel, maintenance, job costs and other expenses.",
     expense: "Expense voucher",

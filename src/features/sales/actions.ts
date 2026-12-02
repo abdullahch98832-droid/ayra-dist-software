@@ -22,7 +22,7 @@ export async function saveOrderAction(id: string | null, values: unknown): Promi
     const { data, error } = await supabase.rpc("save_sales_order", {
       p_id: idOrNull(id),
       p_doc: {
-        customer_id: v.customerId, order_taker_id: taker, warehouse_id: v.warehouseId, date: v.date, required_date: orNull(v.requiredDate),
+        customer_id: v.customerId, order_taker_id: taker, supplied_by: orNull(v.suppliedBy), warehouse_id: v.warehouseId, date: v.date, required_date: orNull(v.requiredDate),
         notes: orNull(v.notes), client_request_id: v.requestId,
       },
       p_lines: v.lines.map((l) => ({ product_id: l.productId, unit_id: l.unitId, quantity: l.quantity, unit_price: l.price, discount_amount: orNull(l.discount) ?? "0" })),

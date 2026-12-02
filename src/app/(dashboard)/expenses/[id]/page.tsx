@@ -67,7 +67,7 @@ export default async function ExpensePage({ params }: PageProps<"/expenses/[id]"
         {e.void_reason && <FormAlert tone="info">{fill(status === "rejected" ? x.rejectedNote : x.voidNote, { reason: e.void_reason })}</FormAlert>}
         <SectionCard title={x.expense}>
           <DescriptionList items={[
-            { label: x.voucherNo, value: <Ltr>{e.doc_no}</Ltr> }, { label: x.category, value: e.category && local(e.category.name_en, e.category.name_ur) },
+            { label: x.voucherNo, value: <Ltr>{e.doc_no}</Ltr> }, ...(e.title ? [{ label: x.expenseName, value: e.title }] : []), { label: x.category, value: e.category && local(e.category.name_en, e.category.name_ur) },
             { label: x.amount, value: <Money amount={toPaisa(e.amount)} locale={locale} className="font-semibold" /> }, { label: x.date, value: formatDate(e.expense_date, locale) },
             { label: x.payee, value: e.payee }, { label: x.description, value: e.description },
             { label: x.method, value: e.method && t.purchasing.methods[e.method] }, { label: x.paidFrom, value: split ? <ContributorsList contributors={e.contributors} locale={locale} /> : e.account?.name }, { label: x.reference, value: e.reference && <Ltr>{e.reference}</Ltr> },

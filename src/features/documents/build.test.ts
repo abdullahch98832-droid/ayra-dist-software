@@ -14,7 +14,7 @@ const papers: [DocumentKind, unknown][] = [
   ["company_money", { ...money, description: "Initial investment", direction: "in", type_key: "capital" }],
   ["cash_voucher", { ...money, number: "CV-000001", description: "Capital", direction: "in", payee: "Owners", category: { en: "3100 · Capital", ur: "3100 · سرمایہ" } }],
   ["cash_deposit", { ...money, number: "DEP-000001", taker: { en: "Bilal", ur: null }, approved_by: "Owner" }],
-  ["expense_voucher", { ...money, number: "EXP-000001", payee: "Cheema Sab", description: "Servant", category: { en: "Servant", ur: null }, receipt: false, no_receipt_reason: "none" }],
+  ["expense_voucher", { ...money, number: "EXP-000001", title: "Rent of December", payee: "Cheema Sab", description: "Servant", category: { en: "Servant", ur: null }, receipt: false, no_receipt_reason: "none" }],
   ["supplier_return", {
     number: "PRT-000001", date: "2026-11-19", status: "posted", notes: "Broken seals", party: { en: "Ayra Happiness", principal: true }, warehouse: { en: "Main", ur: null }, receipts: ["GRN-000004"],
     lines: [{ sku: "SKU-1", en: "Shampoo", ur: null, unit: { en: "Carton", ur: null }, quantity: 3, price: "12.50", total: "37.50" }], totals: { lines: "37.50", total: "37.50" },
@@ -39,6 +39,7 @@ describe("new papers", () => {
     const en = await text(render(kind, data, "en"));
     expect(en).toContain((data as { number: string }).number);
     if ((data as { people?: unknown[] }).people) expect(en).toMatch(/Paid by[\s\S]*Aftab Chattha[\s\S]*Mudassar Rao/);
+    if ((data as { title?: string }).title) expect(en).toMatch(/Expense name\s+Rent of December/);
     // With people, their accounts are in the table; the paper names no single account.
     if ((data as { people?: unknown[] }).people) expect(en).not.toContain("Cash in hand");
     expect(render(kind, data, "ur").length).toBeGreaterThan(1000);

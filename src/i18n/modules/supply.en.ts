@@ -4,6 +4,7 @@ const supply = {
   supplier: "Supplier",
   all: "All suppliers",
   none: "No supplier",
+  notChosen: "Not chosen yet",
   add: "Add supplier",
   edit: "Edit supplier",
   details: "Supplier details",

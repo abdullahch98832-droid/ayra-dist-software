@@ -28,7 +28,7 @@ export interface OrderFilter extends ListFilter {
 export async function loadOrders(filter: OrderFilter) {
   const supabase = await createClient();
   let query = supabase.from("sales_orders")
-    .select("id, doc_no, order_date, required_date, status, total_amount, order_taker_id, closed_at, customer:customers!sales_orders_customer_id_fkey(id, name, name_ur, city)", { count: "exact" });
+    .select("id, doc_no, order_date, required_date, status, total_amount, order_taker_id, supplied_by, closed_at, customer:customers!sales_orders_customer_id_fkey(id, name, name_ur, city)", { count: "exact" });
   if (filter.status === "open") query = query.in("status", ["submitted", "approved", "picking", "partially_dispatched", "dispatched"]);
   else if (filter.status) query = query.eq("status", filter.status as OrderStatus);
   if (filter.takerId) query = query.eq("order_taker_id", filter.takerId);
@@ -41,7 +41,7 @@ export async function loadOrder(id: string) {
   const supabase = await createClient();
   const [order, deliveries, invoices] = await Promise.all([
     supabase.from("sales_orders").select(
-      "id, doc_no, order_date, required_date, status, total_amount, notes, customer_id, order_taker_id, warehouse_id, created_by, submitted_at, sent_back_reason, approved_at, picking_at, delivered_at, completed_at, cancelled_at, cancel_reason, closed_at, close_reason, customer:customers!sales_orders_customer_id_fkey(id, code, name, name_ur, phone, whatsapp, address, city, area), warehouse:warehouses!sales_orders_warehouse_id_fkey(name_en, name_ur), sales_order_items(id, product_id, unit_id, factor, quantity, base_quantity, unit_price, discount_amount, line_total, reserved_base_quantity, dispatched_base_quantity, product:products!sales_order_items_product_id_fkey(sku, name_en, name_ur), unit:units!sales_order_items_unit_id_fkey(name_en, name_ur))"
+      "id, doc_no, order_date, required_date, status, total_amount, notes, customer_id, order_taker_id, supplied_by, warehouse_id, created_by, submitted_at, sent_back_reason, approved_at, picking_at, delivered_at, completed_at, cancelled_at, cancel_reason, closed_at, close_reason, customer:customers!sales_orders_customer_id_fkey(id, code, name, name_ur, phone, whatsapp, address, city, area), warehouse:warehouses!sales_orders_warehouse_id_fkey(name_en, name_ur), sales_order_items(id, product_id, unit_id, factor, quantity, base_quantity, unit_price, discount_amount, line_total, reserved_base_quantity, dispatched_base_quantity, product:products!sales_order_items_product_id_fkey(sku, name_en, name_ur), unit:units!sales_order_items_unit_id_fkey(name_en, name_ur))"
     ).eq("id", id).maybeSingle(),
     supabase.from("deliveries").select("id, doc_no, delivery_date, status, sales_invoice_id, received_by, delivered_at, delivery_items(sales_order_item_id, quantity, returned_quantity)").eq("sales_order_id", id).order("created_at"),
     supabase.from("v_sales_invoice_balances").select("sales_invoice_id, doc_no, invoice_date, due_date, total_amount, paid_amount, returned_amount, credited_amount, outstanding, payment_status").eq("sales_order_id", id).order("doc_no"),

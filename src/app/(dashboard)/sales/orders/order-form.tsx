@@ -31,7 +31,7 @@ const rupees = (text: string | undefined): Paisa => {
   }
 };
 
-export function OrderForm({ orderId, defaults, customer, warehouses, products, takers, fixedTaker }: {
+export function OrderForm({ orderId, defaults, customer, warehouses, products, takers, fixedTaker, suppliers = [] }: {
   orderId: string | null;
   defaults: OrderValues;
   customer: CustomerOption | null;
@@ -40,6 +40,8 @@ export function OrderForm({ orderId, defaults, customer, warehouses, products, t
   takers: { id: string; nameEn: string; nameUr: string | null }[];
   /** Order takers sell in their own name. */
   fixedTaker: boolean;
+  /** Our staff who take goods to the shops; one of them can be chosen to supply this order. */
+  suppliers?: { id: string; nameEn: string; nameUr: string | null }[];
 }) {
   const { t, locale } = useI18n();
   const s = t.sales;
@@ -73,6 +75,14 @@ export function OrderForm({ orderId, defaults, customer, warehouses, products, t
                   <NativeSelect id="orderTakerId" {...form.register("orderTakerId")}>
                     <option value="">{t.customers.noOrderTaker}</option>
                     {takers.map((x) => <option key={x.id} value={x.id}>{name(x)}</option>)}
+                  </NativeSelect>
+                </Field>
+              )}
+              {suppliers.length > 0 && (
+                <Field id="suppliedBy" label={t.supply.supplier} optional hint={t.supply.chooseHint} error={errors.suppliedBy?.message}>
+                  <NativeSelect id="suppliedBy" {...form.register("suppliedBy")}>
+                    <option value="">{t.supply.notChosen}</option>
+                    {suppliers.map((x) => <option key={x.id} value={x.id}>{name(x)}</option>)}
                   </NativeSelect>
                 </Field>
               )}

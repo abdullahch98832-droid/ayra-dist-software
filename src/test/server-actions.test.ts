@@ -15,6 +15,7 @@ vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 const { createUserAction, inviteUserAction, setUserPasswordAction, setUserStatusAction, assignRoleAction } = await import("@/app/(dashboard)/admin/users/actions");
 const { createRoleAction, setRolePermissionAction } = await import("@/app/(dashboard)/admin/roles/actions");
 const { saveEmployeeAction } = await import("@/app/(dashboard)/employees/actions");
+const { saveReceiptAction } = await import("@/features/purchasing/actions");
 
 const UUID = "00000000-0000-4000-8000-000000000002";
 const employee = {
@@ -111,5 +112,27 @@ describe("employee actions", () => {
     current = fakeSupabase(["employees.manage", "payroll.manage"]);
     expect(await saveEmployeeAction(null, { ...employee, salary: "50000.50" })).toMatchObject({ ok: true });
     expect(current.touched.tables).toEqual(["employees", "employee_salaries"]);
+  });
+});
+
+describe("goods received", () => {
+  const receipt = {
+    supplierId: UUID, orderId: "", warehouseId: UUID, damagedWarehouseId: "", date: "2026-12-02", reference: "", notes: "", requestId: UUID,
+    lines: [{ productId: UUID, unitId: UUID, orderItemId: "", expected: "", accepted: "5", damaged: "", rejected: "", cost: "10.00", notes: "" }],
+  };
+
+  it("go into stock on saving when asked, for those who may post", async () => {
+    current = fakeSupabase(["purchasing.create", "purchasing.post"]);
+    expect(await saveReceiptAction(null, receipt, true)).toMatchObject({ ok: true });
+    expect(current.touched.rpcs).toEqual(["save_goods_receipt", "post_goods_receipt"]);
+  });
+
+  it("stay a draft without the tick, or without the permission to post", async () => {
+    current = fakeSupabase(["purchasing.create", "purchasing.post"]);
+    await saveReceiptAction(null, receipt);
+    expect(current.touched.rpcs).toEqual(["save_goods_receipt"]);
+    current = fakeSupabase(["purchasing.create"]);
+    await saveReceiptAction(null, receipt, true);
+    expect(current.touched.rpcs).toEqual(["save_goods_receipt"]);
   });
 });

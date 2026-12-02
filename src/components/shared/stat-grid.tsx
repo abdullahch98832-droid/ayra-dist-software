@@ -1,4 +1,4 @@
-import { Children } from "react";
+import { Children, Fragment, isValidElement } from "react";
 
 /** Cards per row on wide screens, so that every row is full. */
 export function rowsOf(count: number): number[] {
@@ -11,9 +11,15 @@ export function rowsOf(count: number): number[] {
 
 const SPAN: Record<number, string> = { 1: "xl:col-span-12", 2: "xl:col-span-6", 3: "xl:col-span-4", 4: "xl:col-span-3" };
 
+/** The cards one by one: cards grouped in a fragment (shown together under one condition) count each on their own. */
+export function cardsOf(children: React.ReactNode): React.ReactNode[] {
+  return Children.toArray(children).flatMap((child) =>
+    isValidElement<{ children?: React.ReactNode }>(child) && child.type === Fragment ? cardsOf(child.props.children) : [child]);
+}
+
 /** Grid of stat cards without gaps in its last row, whatever the user may see. */
 export function StatGrid({ children }: { children: React.ReactNode }) {
-  const cards = Children.toArray(children);
+  const cards = cardsOf(children);
   const spans = rowsOf(cards.length).flatMap((n) => Array<number>(n).fill(n));
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-12">

@@ -1,6 +1,6 @@
 # Database Design
 
-> **Status:** implemented as migrations in `supabase/migrations/` and verified by 253 automated tests on PostgreSQL 17 (`npm run test:db`). See [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
+> **Status:** implemented as migrations in `supabase/migrations/` and verified by 258 automated tests on PostgreSQL 17 (`npm run test:db`). See [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
 
 ## Conventions
 
@@ -49,6 +49,10 @@
 | `20261208100000_report_people` | reports name each person with their share where more than one paid or received |
 | `20261209100000_am_traders` | the distributor's name on documents becomes AM TRADERS (only where the old default was still set) |
 | `20261210100000_activity_history` | access history: sign-ins recorded by the app (`sign_in_events`, `sign_in_history`) and who added, changed or removed an entry (`entry_history` over `audit_logs`) |
+| `20261211100000_stock_summary` | received and sold per product (`stock_summary`): at the start, received from Ayra or vendors, returned, sold, customer returns, other changes and remaining, from the stock movements |
+| `20261212100000_order_supplier` | the supplier (own staff) who will supply a sales order (`sales_orders.supplied_by`, active suppliers only); dispatch starts from it |
+| `20261213100000_expense_category_by_name` | an expense category typed in on the voucher (`add_expense_category`): booked like Other expenses, reused when the name is typed again |
+| `20261214100000_expense_title` | expense vouchers get a name of their own (`expenses.title`), printed on the voucher; typing a new category on the voucher (`add_expense_category`) is withdrawn |
 
 With every new migration, set `app_settings.schema_version` and update `src/config/database.ts` (a test enforces it). Until that migration has been applied, administrators see a notice naming the file and affected pages say the database needs an update.
 

@@ -3,6 +3,7 @@
 import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
 import type { Permission } from "@/lib/auth/permissions";
+import { can } from "@/lib/auth/session";
 import { runAction } from "@/lib/server-action";
 import { sqlNull } from "@/lib/supabase/rpc";
 import { createClient } from "@/lib/supabase/server";
@@ -26,8 +27,9 @@ export async function saveOrderAction(id: string | null, values: unknown): Promi
   });
 }
 
-export async function saveReceiptAction(id: string | null, values: unknown): Promise<ActionResult<string>> {
-  return runAction("purchasing.create", receiptSchema, values, async (v) => {
+/** Saves a receipt; with `post`, also posts it at once so the goods go into stock (for those who may post). */
+export async function saveReceiptAction(id: string | null, values: unknown, post = false): Promise<ActionResult<string>> {
+  return runAction("purchasing.create", receiptSchema, values, async (v, ctx) => {
     const supabase = await createClient();
     const { data, error } = await supabase.rpc("save_goods_receipt", {
       p_id: idOrNull(id),
@@ -41,6 +43,10 @@ export async function saveReceiptAction(id: string | null, values: unknown): Pro
       })),
     });
     if (error) throw error;
+    if (post === true && can(ctx, "purchasing.post")) {
+      const posted = await supabase.rpc("post_goods_receipt", { p_id: data });
+      if (posted.error) throw posted.error;
+    }
     return data;
   });
 }

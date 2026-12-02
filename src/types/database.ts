@@ -1249,6 +1249,7 @@ export type Database = {
           void_reason: string | null
           no_receipt_reason: string | null
           contributors: Json
+          title: string | null
         }
         Insert: { [key: string]: never }
         Update: { [key: string]: never }
@@ -2504,6 +2505,7 @@ export type Database = {
           closed_at: string | null
           closed_by: string | null
           close_reason: string | null
+          supplied_by: string | null
         }
         Insert: {
           id?: string
@@ -2514,6 +2516,7 @@ export type Database = {
           required_date?: string | null
           notes?: string | null
           client_request_id?: string | null
+          supplied_by?: string | null
         }
         Update: {
           id?: string
@@ -2524,6 +2527,7 @@ export type Database = {
           required_date?: string | null
           notes?: string | null
           client_request_id?: string | null
+          supplied_by?: string | null
         }
         Relationships: [
           {
@@ -2539,6 +2543,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "employees"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_orders_supplied_by_fkey"
+            columns: ["supplied_by"]
+            isOneToOne: false
+            referencedRelation: "order_takers"
+            referencedColumns: ["employee_id"]
           },
           {
             foreignKeyName: "sales_orders_warehouse_id_fkey"
@@ -6386,6 +6397,32 @@ export type Database = {
           p_id: string
         }
         Returns: string
+      }
+      stock_summary: {
+        Args: {
+          p_from: string
+          p_to: string
+          p_warehouse_id?: string
+        }
+        Returns: {
+          product_id: string
+          sku: string
+          name_en: string
+          name_ur: string
+          unit_en: string
+          unit_ur: string
+          category_en: string
+          category_ur: string
+          opening: number
+          from_company: number
+          from_vendors: number
+          to_company: number
+          to_vendors: number
+          sold: number
+          customer_returns: number
+          other: number
+          closing: number
+        }[]
       }
       submit_sales_order: {
         Args: {

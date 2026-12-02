@@ -6,7 +6,7 @@ import { isoDate, money, optionalDate, optionalId, optionalMoney, optionalQuanti
 const requestId = z.uuid();
 
 export const orderSchema = z.object({
-  customerId: requiredId, orderTakerId: optionalId, warehouseId: requiredId, date: isoDate, requiredDate: optionalDate, notes: text(1000), requestId,
+  customerId: requiredId, orderTakerId: optionalId, suppliedBy: optionalId, warehouseId: requiredId, date: isoDate, requiredDate: optionalDate, notes: text(1000), requestId,
   lines: z.array(z.object({ productId: requiredId, unitId: requiredId, quantity, price: money, discount: optionalMoney })).min(1, "addLine"),
 }).superRefine((v, ctx) => {
   if (v.requiredDate !== "" && v.requiredDate < v.date) ctx.addIssue({ code: "custom", message: "invalidDate", path: ["requiredDate"] });

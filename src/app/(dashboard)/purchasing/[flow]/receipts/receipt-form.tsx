@@ -1,6 +1,7 @@
 "use client";
 
-import { useWatch } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { useFormContext, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { WarehouseChoice } from "@/features/catalog/queries";
 import type { ProductOption } from "@/features/catalog/types";
@@ -10,11 +11,12 @@ import type { FlowSupplier } from "@/features/purchasing/queries";
 import { receiptSchema, type ReceiptValues } from "@/features/purchasing/schema";
 import { useI18n } from "@/i18n/context";
 import { isolate } from "@/i18n/format";
-import { toDbAmount, toPaisa } from "@/lib/utils/money";
+import { parseRupees, toDbAmount, toPaisa } from "@/lib/utils/money";
 import { amountOf, convertPrice, parseQuantity } from "@/lib/utils/quantity";
 import { DocumentForm } from "@/components/documents/document-form";
 import { LineEditor, type LineValues } from "@/components/documents/line-editor";
 import { Field, NativeSelect } from "@/components/forms/field";
+import { Checkbox } from "@/components/ui/checkbox";
 import { FormSection } from "@/components/forms/form-section";
 import { formatNumber } from "@/components/shared/format";
 import { Input } from "@/components/ui/input";
@@ -32,7 +34,9 @@ export interface OrderLine {
 const ZERO = BigInt(0);
 const inUnit = (base: bigint, factor: number) => (base > ZERO && base % BigInt(factor) === ZERO ? (base / BigInt(factor)).toString() : "");
 
-export function ReceiptForm({ flow, receiptId, order, defaults, suppliers, warehouses, products, orderLines }: {
+export function ReceiptForm({ flow, receiptId, order, defaults, suppliers, warehouses, products, orderLines, poster = false }: {
+  /** May post receipts: offered to put the goods into stock on saving. */
+  poster?: boolean;
   flow: Flow;
   receiptId: string | null;
   order: { id: string; docNo: string } | null;
@@ -49,12 +53,14 @@ export function ReceiptForm({ flow, receiptId, order, defaults, suppliers, wareh
   const byLine = new Map(orderLines.map((l) => [l.orderItemId, l]));
   const factorOf = new Map(products.flatMap((x) => x.units.map((u) => [`${x.id}:${u.unitId}`, u.factor] as const)));
   const baseOf = new Map(products.map((x) => [x.id, x.units.find((u) => u.unitId === x.baseUnitId)]));
+  const [toStock, setToStock] = useState(poster);
 
   return (
     <DocumentForm<ReceiptValues>
       defaults={defaults}
       resolver={zodResolver(receiptSchema)}
-      save={(values) => saveReceiptAction(receiptId, values)}
+      save={(values) => saveReceiptAction(receiptId, values, poster && toStock)}
+      savedMessage={poster && toStock ? p.addedToStock : undefined}
       openPath={(id) => flowPath(flow, "receipts", id)}
       cancelPath={receiptId ? flowPath(flow, "receipts", receiptId) : order ? flowPath(flow, "orders", order.id) : flowPath(flow, "receipts")}
     >
@@ -77,12 +83,7 @@ export function ReceiptForm({ flow, receiptId, order, defaults, suppliers, wareh
                   {warehouses.filter((w) => w.type !== "damaged").map((w) => <option key={w.id} value={w.id}>{name(w)}</option>)}
                 </NativeSelect>
               </Field>
-              <Field id="damagedWarehouseId" label={p.damagedWarehouse} optional error={errors.damagedWarehouseId?.message}>
-                <NativeSelect id="damagedWarehouseId" {...form.register("damagedWarehouseId")}>
-                  <option value="">{d.none}</option>
-                  {warehouses.filter((w) => w.type === "damaged").map((w) => <option key={w.id} value={w.id}>{name(w)}</option>)}
-                </NativeSelect>
-              </Field>
+              <DamagedWarehouse warehouses={warehouses.filter((w) => w.type === "damaged")} name={name} error={errors.damagedWarehouseId?.message} />
               <Field id="date" label={d.date} required error={errors.date?.message}><Input id="date" type="date" dir="ltr" {...form.register("date")} /></Field>
               <Field id="reference" label={p.supplierReference} optional error={errors.reference?.message}><Input id="reference" dir="ltr" {...form.register("reference")} /></Field>
               <Field id="notes" label={d.notes} optional className="sm:col-span-2 lg:col-span-3" error={errors.notes?.message}><Textarea id="notes" rows={2} {...form.register("notes")} /></Field>
@@ -91,6 +92,9 @@ export function ReceiptForm({ flow, receiptId, order, defaults, suppliers, wareh
               products={products}
               lockProducts={!!order}
               lockUnits={false}
+              // Ayra may send products that are not on the order: they can be added, and removed again.
+              addMore
+              removable={(l) => !l.orderItemId}
               columns={[
                 { key: "expected", label: p.expected, kind: "quantity" },
                 {
@@ -105,12 +109,17 @@ export function ReceiptForm({ flow, receiptId, order, defaults, suppliers, wareh
                 },
                 { key: "damaged", label: p.damaged, hint: p.damagedHint, kind: "quantity" },
                 { key: "rejected", label: p.rejected, hint: p.rejectedHint, kind: "quantity" },
-                { key: "cost", label: d.unitCost, kind: "money" },
+                { key: "cost", label: d.unitCost, kind: "money", perUnit: true },
               ]}
               newLine={(product, unit) => ({ productId: product.id, unitId: unit.unitId, orderItemId: "", expected: "", accepted: "", damaged: "", rejected: "", cost: unit.purchasePrice ?? "", notes: "" })}
               unitChange={(line, next, previous): Record<string, string> => {
                 const ordered = byLine.get(line.orderItemId ?? "");
-                if (!ordered) return { cost: next.purchasePrice ?? "" };
+                if (!ordered) {
+                  // The price typed in follows the unit: a carton costs as many times a piece as it holds.
+                  let typed: bigint | null = null;
+                  try { typed = parseRupees(line.cost ?? ""); } catch { typed = null; }
+                  return { cost: typed === null ? next.purchasePrice ?? "" : toDbAmount(convertPrice(typed, BigInt(previous?.factor ?? 1), BigInt(next.factor))) };
+                }
                 const convert = (q: string | undefined): string => {
                   const n = parseQuantity(q);
                   return n === null ? "" : inUnit(n * BigInt(previous?.factor ?? 1), next.factor);
@@ -128,6 +137,12 @@ export function ReceiptForm({ flow, receiptId, order, defaults, suppliers, wareh
               }}
             />
             <ConditionNotes />
+            {poster && (
+              <label className="flex items-start gap-3 rounded-xl border bg-card p-4 text-sm shadow-card">
+                <Checkbox checked={toStock} onCheckedChange={(v) => setToStock(v === true)} className="mt-0.5" />
+                <span><span className="font-medium">{p.addToStock}</span><span className="block text-muted-foreground">{p.addToStockHint}</span></span>
+              </label>
+            )}
           </>
         );
       }}
@@ -136,6 +151,29 @@ export function ReceiptForm({ flow, receiptId, order, defaults, suppliers, wareh
 }
 
 /** Says what damaged and rejected mean as soon as any are entered. */
+/** Where damaged goods are kept: needed as soon as a line has damaged goods, and chosen by itself when there is one such warehouse. */
+function DamagedWarehouse({ warehouses, name, error }: { warehouses: WarehouseChoice[]; name: (w: WarehouseChoice) => string; error?: string }) {
+  const { t } = useI18n();
+  const { register, setValue, getValues } = useFormContext<ReceiptValues>();
+  const lines = useWatch<ReceiptValues, "lines">({ name: "lines" }) ?? [];
+  const needed = lines.some((l) => /[1-9]/.test(l.damaged ?? ""));
+  const only = warehouses.length === 1 ? warehouses[0]?.id : undefined;
+  useEffect(() => {
+    if (needed && only && !getValues("damagedWarehouseId")) setValue("damagedWarehouseId", only, { shouldValidate: true });
+  }, [needed, only, getValues, setValue]);
+  return (
+    <Field
+      id="damagedWarehouseId" label={t.purchasing.damagedWarehouse} required={needed} optional={!needed}
+      hint={needed ? undefined : t.purchasing.damagedWarehouseHint} error={error === "required" ? "damagedWarehouse" : error}
+    >
+      <NativeSelect id="damagedWarehouseId" {...register("damagedWarehouseId")}>
+        <option value="">{needed ? t.documents.choose : t.documents.none}</option>
+        {warehouses.map((w) => <option key={w.id} value={w.id}>{name(w)}</option>)}
+      </NativeSelect>
+    </Field>
+  );
+}
+
 function ConditionNotes() {
   const lines = (useWatch({ name: "lines" }) ?? []) as LineValues[];
   const { t } = useI18n();

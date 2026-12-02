@@ -256,6 +256,8 @@ const solUr: Text<typeof sol> = {
     none: "کوئی نہیں",
   },
   expenses: {
+    expenseName: "خرچ کا نام",
+    expenseNameHint: "اس خرچ کا اپنا نام، مثلاً دسمبر کا کرایہ",
     title: "اخراجات",
     subtitle: "ایندھن، مرمت، کام کے اور دیگر اخراجات۔",
     expense: "خرچ واؤچر",

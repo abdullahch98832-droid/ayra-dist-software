@@ -7,7 +7,7 @@ import { sqlNull } from "@/lib/supabase/rpc";
 import { createClient } from "@/lib/supabase/server";
 
 const COLUMNS =
-  "id, doc_no, expense_date, amount, payee, description, method, reference, litres, odometer, status, void_reason, no_receipt_reason, receipt_path, category_id, vehicle_id, sol_job_id, financial_account_id, journal_entry_id, created_by, created_at, posted_by, posted_at, contributors, category:expense_categories!expenses_category_id_fkey(name_en, name_ur, vehicle_kind), account:financial_accounts!expenses_financial_account_id_fkey(name), vehicle:vehicles!expenses_vehicle_id_fkey(id, registration_no, name), job:sol_jobs!expenses_sol_job_id_fkey(id, doc_no), journal:journal_entries!expenses_journal_entry_id_fkey(doc_no)";
+  "id, doc_no, title, expense_date, amount, payee, description, method, reference, litres, odometer, status, void_reason, no_receipt_reason, receipt_path, category_id, vehicle_id, sol_job_id, financial_account_id, journal_entry_id, created_by, created_at, posted_by, posted_at, contributors, category:expense_categories!expenses_category_id_fkey(name_en, name_ur, vehicle_kind), account:financial_accounts!expenses_financial_account_id_fkey(name), vehicle:vehicles!expenses_vehicle_id_fkey(id, registration_no, name), job:sol_jobs!expenses_sol_job_id_fkey(id, doc_no), journal:journal_entries!expenses_journal_entry_id_fkey(doc_no)";
 
 export async function loadExpenses(filter: ListFilter & { vehicleId?: string | null; jobId?: string | null; categoryId?: string | null }) {
   const supabase = await createClient();
@@ -18,7 +18,7 @@ export async function loadExpenses(filter: ListFilter & { vehicleId?: string | n
   if (filter.vehicleId) query = query.eq("vehicle_id", filter.vehicleId);
   if (filter.jobId) query = query.eq("sol_job_id", filter.jobId);
   if (filter.categoryId) query = query.eq("category_id", filter.categoryId);
-  if (filter.q) query = query.or(`doc_no.ilike.%${filter.q}%,payee.ilike.%${filter.q}%,reference.ilike.%${filter.q}%,description.ilike.%${filter.q}%`);
+  if (filter.q) query = query.or(`doc_no.ilike.%${filter.q}%,title.ilike.%${filter.q}%,payee.ilike.%${filter.q}%,reference.ilike.%${filter.q}%,description.ilike.%${filter.q}%`);
   return listPage(query.order("expense_date", { ascending: false }).order("doc_no", { ascending: false }).range(firstRow(filter.page), lastRow(filter.page)));
 }
 export type ExpenseRow = Awaited<ReturnType<typeof loadExpenses>>["rows"][number];
