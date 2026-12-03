@@ -38,7 +38,7 @@ export default async function NewExpensePage({ searchParams }: PageProps<"/expen
           save={recordExpenseAction}
           cancelPath={job ? `/sol/jobs/${job}` : vehicle ? `/vehicles/${vehicle}` : "/expenses"}
           defaults={{
-            date: businessToday(), categoryId: "", title: "", amount: "", accountId: cash.length === 1 ? cash[0]?.id ?? "" : "", method: "cash", reference: "", payee: "", description: "", vehicleId: vehicles.some((v) => v.id === vehicle) ? vehicle ?? "" : "",
+            date: businessToday(), categoryId: "", title: "", items: [], amount: "", accountId: cash.length === 1 ? cash[0]?.id ?? "" : "", method: "cash", reference: "", payee: "", description: "", vehicleId: vehicles.some((v) => v.id === vehicle) ? vehicle ?? "" : "",
             jobId: jobs.some((j) => j.id === job) ? job ?? "" : "", litres: "", odometer: "", receiptPath: "", noReceiptReason: "", requestId: crypto.randomUUID(), contributors: [],
           }}
         />

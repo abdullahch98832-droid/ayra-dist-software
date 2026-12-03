@@ -252,6 +252,11 @@ function expenseVoucher(doc: DocumentData): DocModel {
         { label: L("recordedBy"), value: text(doc.recorded_by) }, { label: L("approvedBy"), value: text(doc.approved_by) }, { label: L("status"), value: { text: biKey((t) => ({ ...t.purchasing.statuses, rejected: t.docs.marks.rejected }), doc.status) } },
         ...meta({ label: L("reason"), value: text(doc.void_reason) }),
       ] },
+      ...(doc.items?.length ? [{
+        type: "table", title: L("items"), numbered: true,
+        columns: [{ label: L("item"), flex: 1 }, { label: L("quantity"), figure: true }, { label: L("price"), figure: true }, { label: L("amount"), figure: true }],
+        rows: doc.items.map((i) => [text(i.name), { text: i.quantity.replace(/\.00$/, ""), code: true }, figure(i.price), figure(i.amount)]),
+      } satisfies Block] : []),
       { type: "totals", rows: total(T("total"), doc.totals?.total, { strong: true }) },
       ...peopleTable(doc),
     ],

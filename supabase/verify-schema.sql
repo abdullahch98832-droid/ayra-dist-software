@@ -1,4 +1,4 @@
--- Read-only. Compares this database with the migrations up to 20261215100000_account_holder.sql.
+-- Read-only. Compares this database with the migrations up to 20261216100000_expense_items.sql.
 -- Result "ok" = identical. Any other row names something that differs or is missing.
 with expected(kind, name, hash) as (values
   ('columns', 'public.account_openings', 'bfd02c1e3aabcacb1fc52284325eea16'),
@@ -28,7 +28,7 @@ with expected(kind, name, hash) as (values
   ('columns', 'public.employee_salaries', 'e9629d180e1126872c79210e74e3e287'),
   ('columns', 'public.employees', '9b3bbcb89f376ba7631ab532f7b3e268'),
   ('columns', 'public.expense_categories', '6ea5e1b8f8e36991985a96e469e68038'),
-  ('columns', 'public.expenses', 'd2632b04c8814d0de0f973a6bf44a8e4'),
+  ('columns', 'public.expenses', '38a3e4338b6e708a0c882b98ff741ae3'),
   ('columns', 'public.financial_account_bank_details', '894d6ad73796707356f61867741d1e48'),
   ('columns', 'public.financial_accounts', 'ad1909540bfd95ee50952c71d20e86f9'),
   ('columns', 'public.fund_transfers', '56da87320bba3db585e58de77effac9e'),
@@ -105,6 +105,7 @@ with expected(kind, name, hash) as (values
   ('function', 'private.check_credit_limit(uuid, numeric, boolean)', '6467100055473bd667bd8a74ba853cff'),
   ('function', 'private.check_expense_input(jsonb)', '1f95831e73bf6bf7e09f19bb41665342'),
   ('function', 'private.clean_contributors(jsonb, numeric)', '7a8714fd0f6f2b744f1028ace5184649'),
+  ('function', 'private.clean_expense_items(jsonb, numeric)', '32d4740deb6a5a6e5f0f9c960b81d4a1'),
   ('function', 'private.collection_lines(date, date)', 'fd9d27e55560a0cac2cc0539489a7849'),
   ('function', 'private.collector_held(uuid)', '7add6a34c29ddc11bdf2bd443f69ff4d'),
   ('function', 'private.cost_of_sales_accounts()', '2d3ab40b8d1fdcfd1db6fcb58991c87a'),
@@ -120,7 +121,8 @@ with expected(kind, name, hash) as (values
   ('function', 'private.doc_customer_balance(uuid)', 'dfe76d8152c42b061b619e27951e6c05'),
   ('function', 'private.doc_customer_receipt(uuid)', 'f2eb1c04b815daaac4df65f49d92dd39'),
   ('function', 'private.doc_delivery(uuid)', 'a2f0df3012f0fad29389707ead743f80'),
-  ('function', 'private.doc_expense(uuid)', 'fa0a523938f0880f7bcbf55886b1b683'),
+  ('function', 'private.doc_expense(uuid)', '9aa017f5db42a3572647eef5d1b770df'),
+  ('function', 'private.doc_expense_items(jsonb)', 'e6280dd948ffe7d5cf543fba69ff17d1'),
   ('function', 'private.doc_goods_receipt(uuid)', 'dc94fa3c509144e9043c0abd18b51add'),
   ('function', 'private.doc_people(jsonb)', 'd1eebb4e826e4ff1928de19d0af577d2'),
   ('function', 'private.doc_purchase_invoice(uuid)', '073dcfefbb9fa49c3dc06e67f1d0f76b'),
@@ -335,7 +337,7 @@ with expected(kind, name, hash) as (values
   ('function', 'public.record_cash_voucher(jsonb)', 'f1df273ced6158f90b6b2fdb15427ef0'),
   ('function', 'public.record_customer_note(jsonb)', '1574ae79a4af9557b50607070a0df46b'),
   ('function', 'public.record_customer_payment(jsonb, jsonb)', '8f3c34205f8fa56cad0c7c4544f84106'),
-  ('function', 'public.record_expense(jsonb)', '80bde875fe3f548498429698dbe47320'),
+  ('function', 'public.record_expense(jsonb)', '0aa7a43941df55a610ffbdd9d0bbe604'),
   ('function', 'public.record_fund_transfer(jsonb)', 'c2082aa1349111f4e076438b59ed4467'),
   ('function', 'public.record_report_export(text, text, jsonb)', '4635cbe6ac6022325159ff6450478068'),
   ('function', 'public.record_sol_payment(uuid, jsonb)', '3db573bb5f61fb5910f220f91af553c1'),
@@ -418,7 +420,7 @@ with expected(kind, name, hash) as (values
   ('function', 'public.stock_summary(date, date, uuid)', '656be7fb896c46f3387e7a7a9c8f851a'),
   ('function', 'public.submit_sales_order(uuid)', '1b56c14c691450f78405d6bead33c839'),
   ('function', 'public.trial_balance(date)', '917433c09808b685d975b96e9a8e1f7f'),
-  ('function', 'public.update_expense(uuid, jsonb)', '53affb1443ae43d35f6aebd6ce419c5d'),
+  ('function', 'public.update_expense(uuid, jsonb)', 'c2cfe0320e3f719f866335ad2fac34b3'),
   ('function', 'public.user_names(uuid[])', 'f34327c9066c2e4624b387baef22724e'),
   ('function', 'public.void_account_opening(uuid, text)', '88c8491f140c3fbb1d7fef14255b5fc5'),
   ('function', 'public.void_advance(uuid, text)', '2236b85f718511ff9fb2697c956aadfb'),

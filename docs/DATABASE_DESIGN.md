@@ -1,6 +1,6 @@
 # Database Design
 
-> **Status:** implemented as migrations in `supabase/migrations/` and verified by 259 automated tests on PostgreSQL 17 (`npm run test:db`). See [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
+> **Status:** implemented as migrations in `supabase/migrations/` and verified by 260 automated tests on PostgreSQL 17 (`npm run test:db`). See [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
 
 ## Conventions
 
@@ -54,6 +54,7 @@
 | `20261213100000_expense_category_by_name` | an expense category typed in on the voucher (`add_expense_category`): booked like Other expenses, reused when the name is typed again |
 | `20261214100000_expense_title` | expense vouchers get a name of their own (`expenses.title`), printed on the voucher; typing a new category on the voucher (`add_expense_category`) is withdrawn |
 | `20261215100000_account_holder` | the person a cash or bank account belongs to (`financial_accounts.holder`): one person's accounts are listed and chosen together, shares of a split payment are named by the person |
+| `20261216100000_expense_items` | several things bought on one expense voucher (`expenses.items`): name, quantity and price of each, adding up to the amount; printed on the voucher |
 
 With every new migration, set `app_settings.schema_version` and update `src/config/database.ts` (a test enforces it). Until that migration has been applied, administrators see a notice naming the file and affected pages say the database needs an update.
 

@@ -235,6 +235,25 @@ describe("expense vouchers", () => {
     await expect(save({ name: "Long", account_type: "cash", holder: "x".repeat(121) })).rejects.toMatchObject({ code: "23514" });
   });
 
+  it("can list several things bought, each with quantity and price, adding up to the amount", async () => {
+    const items = [{ name: " Bulbs ", quantity: "4", price: "250" }, { name: "Wire", quantity: "2.5", price: "120.30" }, { name: "Tape", quantity: "1", price: "75" }];
+    // 4 x 250 + 2.5 x 120.30 (300.75) + 75 = 1375.75
+    await expect(voucher(b.admin, "MISC", "1375.00", { items })).rejects.toThrow(/add up to the amount/);
+    await expect(voucher(b.admin, "MISC", "100", { items: [{ name: "", quantity: "1", price: "100" }] })).rejects.toThrow(/name, a quantity/);
+    await expect(voucher(b.admin, "MISC", "100", { items: [{ name: "Box", quantity: "0", price: "100" }] })).rejects.toThrow(/name, a quantity/);
+    const id = await voucher(b.admin, "MISC", "1375.75", { items });
+    const stored = one(await db.sql("select items from public.expenses where id = $1", [id])).items;
+    expect(stored).toEqual([
+      { name: "Bulbs", quantity: 4, price: 250, amount: 1000 }, { name: "Wire", quantity: 2.5, price: 120.3, amount: 300.75 }, { name: "Tape", quantity: 1, price: 75, amount: 75 },
+    ]);
+    expect((one(await db.sql("select private.doc_expense($1) d", [id])).d as { items: unknown }).items).toEqual([
+      { name: "Bulbs", quantity: "4.00", price: "250.00", amount: "1000.00" }, { name: "Wire", quantity: "2.50", price: "120.30", amount: "300.75" }, { name: "Tape", quantity: "1.00", price: "75.00", amount: "75.00" },
+    ]);
+    await call(b.admin, "update_expense", id, json({ category_id: cats.MISC, amount: "1000.00", financial_account_id: cash, method: "cash", payee: "Vendor", description: "Test", items: [items[0]] }));
+    expect((one(await db.sql("select items from public.expenses where id = $1", [id])).items as unknown[]).length).toBe(1);
+    await checks();
+  });
+
   it("leave salaries to payroll, so that they are counted once", async () => {
     await expect(voucher(b.admin, "SALARIES", "100")).rejects.toThrow(/recorded in Payroll/);
     const id = await voucher(await db.createUser("data_entry"), "WATER", "10");

@@ -605,6 +605,7 @@ const en = {
   distributor: distributorModule,
   supply: supplyModule,
   errors: {
+    itemsSum: "The items must add up to the amount",
     damagedWarehouse: "Choose the warehouse for the damaged goods",
     moreThanHeld: "More than the cash held",
     discountTooHigh: "More than the line amount",

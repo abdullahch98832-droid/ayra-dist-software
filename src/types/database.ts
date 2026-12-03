@@ -1250,6 +1250,7 @@ export type Database = {
           no_receipt_reason: string | null
           contributors: Json
           title: string | null
+          items: Json
         }
         Insert: { [key: string]: never }
         Update: { [key: string]: never }

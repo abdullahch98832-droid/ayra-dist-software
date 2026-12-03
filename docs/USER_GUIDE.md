@@ -83,7 +83,7 @@ If the shop pays into the bank, choose the bank account instead and enter the re
 
 ### Finance
 - **Cash & bank** — accounts, cash and bank books, transfers, receipts and payments, daily closing, bank reconciliation.
-- **Expenses** — vouchers with receipt and approval, by category.
+- **Expenses** — vouchers with receipt and approval, by category. Tick **Several things bought on this voucher** to list each thing (name, quantity, price); the total fills in the amount. **Print** on each row of the list prints that one voucher.
 - **Accounting** — chart of accounts, ledger, journal, trial balance, profit and loss, balance sheet, cash flow, month closing, checks.
 
 ### People

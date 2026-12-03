@@ -11,7 +11,7 @@ import { fill } from "@/i18n/format";
 import { getT } from "@/i18n/server";
 import { can } from "@/lib/auth/session";
 import { pageContext } from "@/lib/page-context";
-import { toPaisa } from "@/lib/utils/money";
+import { toDbAmount, toPaisa } from "@/lib/utils/money";
 import { DocumentLink } from "@/components/documents/document-link";
 import { ActionButton } from "@/components/documents/action-button";
 import { FormAlert } from "@/components/forms/field";
@@ -23,6 +23,8 @@ import { LinkButton } from "@/components/shared/link-button";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { AttachReceipt } from "./attach-receipt";
+import { itemAmount, readItems } from "@/features/expenses/items";
+import { SpecTable } from "@/components/tables/spec-table";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT()).expenses.expense };
@@ -39,6 +41,7 @@ export default async function ExpensePage({ params }: PageProps<"/expenses/[id]"
   const status = expenseStatus(e);
   const [receipt, names] = await Promise.all([receiptUrl(e.receipt_path), userNames(ctx, [e.created_by, e.posted_by])]);
   const decided = e.posted_by ? names.get(e.posted_by) : null;
+  const items = readItems(e.items);
   // Paid by more than one person: each with their share, in place of one account.
   const split = Array.isArray(e.contributors) && e.contributors.length > 0;
   return (
@@ -85,6 +88,17 @@ export default async function ExpensePage({ params }: PageProps<"/expenses/[id]"
             { label: d.journal, value: e.journal && <Ltr>{e.journal.doc_no}</Ltr> },
           ]} />
         </SectionCard>
+        {items.length > 0 && (
+          <SpecTable
+            caption={x.items}
+            rows={items.map((item, i) => ({ id: String(i), name: item.name, quantity: item.quantity, price: item.price, amount: toDbAmount(itemAmount(item) ?? BigInt(0)) }))}
+            columns={[
+              { key: "name", label: x.itemName, kind: "text", primary: true }, { key: "quantity", label: x.itemQuantity, kind: "text" },
+              { key: "price", label: x.itemPrice, kind: "money" }, { key: "amount", label: x.itemTotal, kind: "money", total: true },
+            ]}
+            empty={{ title: x.items }}
+          />
+        )}
         {!e.receipt_path && (own || poster) && (status === "draft" || status === "posted") && <AttachReceipt expenseId={id} />}
       </div>
     </>

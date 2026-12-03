@@ -15,6 +15,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { LinkButton } from "@/components/shared/link-button";
 import { SpecTable } from "@/components/tables/spec-table";
 import { UrlSearch, UrlSelect } from "@/components/tables/url-filters";
+import { documentHref } from "@/features/documents/kinds";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT()).expenses.title };
@@ -43,6 +44,7 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
           id: e.id, no: e.doc_no, noHref: `/expenses/${e.id}`, title: e.title, description: e.description, receipt: e.receipt_path ? null : x.noReceipt, date: e.expense_date, category: e.category && local(e.category.name_en, e.category.name_ur), payee: e.payee, vehicle: e.vehicle?.registration_no, job: e.job?.doc_no,
           jobHref: e.job && can(ctx, "sol.view") ? `/sol/jobs/${e.job.id}` : undefined, account: peopleNames(e.contributors) ?? e.account?.name, amount: e.amount, status: expenseStatus(e),
           ...(editable(e) ? { edit: x.edit, editHref: `/expenses/${e.id}/edit` } : {}),
+          print: x.printVoucher, printHref: documentHref("expense_voucher", { id: e.id }),
         }))}
         columns={[
           { key: "no", sub: "receipt", label: x.voucherNo, kind: "link", primary: true }, { key: "date", label: x.date, kind: "date" },
@@ -50,6 +52,7 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
           { key: "category", sub: "description", label: x.category, kind: "text" }, { key: "payee", label: x.payee, kind: "text", hideBelow: "lg" },
           { key: "vehicle", label: x.vehicle, kind: "code", hideBelow: "2xl" }, { key: "job", label: x.job, kind: "link", hideBelow: "2xl" }, { key: "account", label: x.paidFrom, kind: "text", hideBelow: "xl" }, { key: "amount", label: x.amount, kind: "money" },
           { key: "status", label: t.common.status, kind: "status", options: expenseOptions(t) },
+          { key: "print", label: "", kind: "action" as const },
           ...(rows.some(editable) ? [{ key: "edit", label: "", kind: "action" as const }] : []),
         ]}
         server={{ page: filter.page, pageSize: LIST_PAGE, total }}

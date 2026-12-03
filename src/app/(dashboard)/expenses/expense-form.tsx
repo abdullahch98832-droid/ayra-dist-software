@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useFormContext, useWatch } from "react-hook-form";
-import { Paperclip } from "lucide-react";
+import { useEffect, useState, useTransition } from "react";
+import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
+import { Paperclip, Plus, Trash2 } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { uploadReceiptAction } from "@/features/expenses/actions";
 import type { ExpenseCategory } from "@/features/expenses/queries";
@@ -17,6 +17,10 @@ import { ContributorsField, SingleAccount, SplitOption, type ContributorsForm } 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Ltr } from "@/components/shared/bidi";
+import { Checkbox } from "@/components/ui/checkbox";
+import { formatPaisa, toDbAmount } from "@/lib/utils/money";
+import { itemAmount, itemsTotal } from "@/features/expenses/items";
 
 interface Choice { id: string; label: string }
 
@@ -53,7 +57,7 @@ export function ExpenseForm({ save, openAfter, maxDate, defaults, accounts, cate
               <NativeSelect id="categoryId" {...form.register("categoryId")}><option value="">{t.documents.choose}</option>{categories.map((c) => <option key={c.id} value={c.id}>{locale === "ur" && c.nameUr ? c.nameUr : c.nameEn}</option>)}</NativeSelect>
             </Field>
             <Field id="title" label={x.expenseName} optional hint={x.expenseNameHint} error={errors.title?.message}><Input id="title" maxLength={120} {...form.register("title")} /></Field>
-            <Field id="amount" label={x.amount} required error={errors.amount?.message}><MoneyInput id="amount" {...form.register("amount")} /></Field>
+            <AmountField />
             <Field id="date" label={x.date} required error={errors.date?.message}><Input id="date" type="date" dir="ltr" max={latest} {...form.register("date")} /></Field>
             <SingleAccount form={form as unknown as ContributorsForm}>
               <Field id="accountId" label={x.paidFrom} required error={errors.accountId?.message}>
@@ -79,6 +83,7 @@ export function ExpenseForm({ save, openAfter, maxDate, defaults, accounts, cate
             <Receipt />
             <p className="text-xs text-muted-foreground sm:col-span-2 lg:col-span-3">{x.salariesNote}</p>
             <Field id="description" label={x.description} required className="sm:col-span-2 lg:col-span-3" error={errors.description?.message}><Textarea id="description" rows={2} {...form.register("description")} /></Field>
+            <ItemsField />
           <ContributorsField form={form as unknown as ContributorsForm} accounts={accounts} className="sm:col-span-2 lg:col-span-3" />
           </FormSection>
         );
@@ -145,3 +150,69 @@ function Receipt() {
   );
 }
 
+
+/** The amount: typed in, or the total of the items when the voucher lists them. */
+function AmountField() {
+  const { t } = useI18n();
+  const { control, register, formState: { errors } } = useFormContext<ExpenseValues>();
+  const fromItems = (useWatch({ control, name: "items" }) ?? []).length > 0;
+  return (
+    <Field id="amount" label={t.expenses.amount} required hint={fromItems ? t.expenses.amountFromItems : undefined} error={errors.amount?.message}>
+      <MoneyInput id="amount" readOnly={fromItems} className={fromItems ? "bg-muted" : undefined} {...register("amount")} />
+    </Field>
+  );
+}
+
+/** Several things bought on one voucher: name, quantity and price each; their total is the amount. */
+function ItemsField() {
+  const { t, locale } = useI18n();
+  const x = t.expenses;
+  const message = useMessage();
+  const { control, register, setValue, formState: { errors, isSubmitted } } = useFormContext<ExpenseValues>();
+  const list = useFieldArray({ control, name: "items" });
+  const rows = useWatch({ control, name: "items" }) ?? [];
+  const open = rows.length > 0;
+  const total = open ? itemsTotal(rows) : null;
+  useEffect(() => {
+    if (total !== null) setValue("amount", toDbAmount(total), { shouldValidate: isSubmitted, shouldDirty: true });
+  }, [total, setValue, isSubmitted]);
+  const blank = { name: "", quantity: "1", price: "" };
+  return (
+    <div className="sm:col-span-2 lg:col-span-3">
+      <label className="flex items-center gap-2 text-sm font-medium">
+        <Checkbox checked={open} onCheckedChange={(v) => list.replace(v === true ? [blank] : [])} />
+        {x.items}
+      </label>
+      {open && (
+        <fieldset className="mt-2 grid gap-2 rounded-xl border p-4">
+          <legend className="sr-only">{x.items}</legend>
+          <p className="text-xs text-muted-foreground">{x.itemsHint}</p>
+          <div className="hidden grid-cols-[minmax(0,1fr)_6rem_9rem_8rem_auto] gap-2 text-xs text-muted-foreground sm:grid">
+            <span>{x.itemName}</span><span>{x.itemQuantity}</span><span>{x.itemPrice}</span><span className="text-end">{x.itemTotal}</span><span className="w-8" />
+          </div>
+          {list.fields.map((f, i) => {
+            const line = itemAmount(rows[i] ?? {});
+            const err = errors.items?.[i];
+            const problem = err?.name?.message ?? err?.quantity?.message ?? err?.price?.message;
+            return (
+              <div key={f.id} className="grid gap-1">
+                <div className="grid grid-cols-[minmax(0,1fr)_5rem_8rem_auto] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_6rem_9rem_8rem_auto]">
+                  <Input aria-label={x.itemName} placeholder={x.itemName} aria-invalid={err?.name ? true : undefined} {...register(`items.${i}.name`)} />
+                  <Input aria-label={x.itemQuantity} dir="ltr" inputMode="decimal" className="tabular-nums" aria-invalid={err?.quantity ? true : undefined} {...register(`items.${i}.quantity`)} />
+                  <MoneyInput aria-label={x.itemPrice} aria-invalid={err?.price ? true : undefined} {...register(`items.${i}.price`)} />
+                  <Ltr className="hidden text-end text-sm tabular-nums sm:block">{line === null ? "—" : formatPaisa(line, locale)}</Ltr>
+                  <Button type="button" variant="ghost" size="icon-sm" aria-label={x.removeItem} onClick={() => list.remove(i)}><Trash2 /></Button>
+                </div>
+                {problem && <p role="alert" className="text-xs text-destructive">{message(problem)}</p>}
+              </div>
+            );
+          })}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <Button type="button" variant="outline" size="sm" onClick={() => list.append(blank)}><Plus aria-hidden />{x.addItem}</Button>
+            <p className="text-sm"><span className="text-muted-foreground">{x.itemsTotal}: </span><Ltr className="font-semibold tabular-nums">{total === null ? "—" : formatPaisa(total, locale)}</Ltr></p>
+          </div>
+        </fieldset>
+      )}
+    </div>
+  );
+}
