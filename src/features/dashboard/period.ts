@@ -30,6 +30,13 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }
 
+/** Report parameters for all the time since `first` (as far back as a period may reach), up to today. */
+export function sinceFirst(first: string | null | undefined, today: string): { range: "custom"; from: string; to: string } | null {
+  if (!isIsoDate(first) || first > today) return null;
+  const earliest = addDays(today, -MAX_PERIOD_DAYS);
+  return { range: "custom", from: first < earliest ? earliest : first, to: today };
+}
+
 export function isIsoDate(value: unknown): value is string {
   return typeof value === "string" && ISO_DATE.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`))
     && new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);

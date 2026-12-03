@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plus } from "lucide-react";
-import { loadAllCategories, loadExpenses } from "@/features/expenses/queries";
+import { firstExpenseDate, loadAllCategories, loadExpenses } from "@/features/expenses/queries";
+import { businessToday, sinceFirst } from "@/features/dashboard/period";
 import { loadVehicles } from "@/features/fleet/queries";
 import { EXPENSE_STATUSES, expenseStatus } from "@/features/expenses/schema";
 import { expenseOptions } from "@/features/expenses/status";
@@ -27,7 +28,7 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
   const x = t.expenses;
   const query = await searchParams;
   const filter = { ...listParams(query, EXPENSE_STATUSES), vehicleId: uuidParam(query.vehicle), jobId: uuidParam(query.job), categoryId: uuidParam(query.category) };
-  const [{ rows, total }, categories, vehicles] = await Promise.all([loadExpenses(filter), loadAllCategories(), can(ctx, "vehicles.view") ? loadVehicles() : []]);
+  const [{ rows, total }, categories, vehicles, first] = await Promise.all([loadExpenses(filter), loadAllCategories(), can(ctx, "vehicles.view") ? loadVehicles() : [], firstExpenseDate()]);
   const poster = can(ctx, "expenses.post");
   // Drafts by whoever recorded them or may approve them; approved vouchers by those who may approve.
   const editable = (e: (typeof rows)[number]) => {
@@ -37,7 +38,7 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
   const add = can(ctx, "expenses.create") && <LinkButton href="/expenses/new"><Plus aria-hidden />{x.add}</LinkButton>;
   return (
     <>
-      <PageHeader title={x.title} description={x.subtitle} actions={<>{can(ctx, "reports.export") && <DocumentLink kind="report" params={{ report: "expenses", table: "vouchers", status: filter.status || null, category: filter.categoryId }} label={t.docs.pdf} />}{add}</>} />
+      <PageHeader title={x.title} description={x.subtitle} actions={<>{can(ctx, "reports.export") && <DocumentLink kind="report" params={{ report: "expenses", table: "vouchers", status: filter.status || null, category: filter.categoryId, ...sinceFirst(first, businessToday()) }} label={t.docs.pdf} />}{add}</>} />
       <SpecTable
         caption={x.title}
         rows={rows.map((e) => ({

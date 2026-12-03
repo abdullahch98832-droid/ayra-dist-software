@@ -46,7 +46,8 @@ export const operationsReports: ReportDefinition[] = [
           },
           {
             key: "vouchers", title: bi((t) => t.expenses.tabs.vouchers), search: ["no", "expense", "details", "payee", "recorded", "decided"], portrait: true,
-            rows: rows.map((r): ReportRow => ({
+            // In the order of their numbers, the newest voucher first.
+            rows: [...rows].sort((a, b) => b.doc_no.localeCompare(a.doc_no, "en", { numeric: true })).map((r): ReportRow => ({
               id: r.expense_id, no: r.doc_no, noHref: `/expenses/${r.expense_id}`, receipt: r.has_receipt ? null : bi((t) => t.expenses.noReceipt), date: r.expense_date,
               // The voucher's own name when it has one, its category under it; otherwise the category.
               expense: r.title ?? name(r.category_en, r.category_ur), details: expenseDetails(r.title ? r.category_en : null, r.title ? r.category_ur : null, r.description),

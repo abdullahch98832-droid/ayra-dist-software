@@ -21,6 +21,13 @@ export async function loadExpenses(filter: ListFilter & { vehicleId?: string | n
   if (filter.q) query = query.or(`doc_no.ilike.%${filter.q}%,title.ilike.%${filter.q}%,payee.ilike.%${filter.q}%,reference.ilike.%${filter.q}%,description.ilike.%${filter.q}%`);
   return listPage(query.order("expense_date", { ascending: false }).order("doc_no", { ascending: false }).range(firstRow(filter.page), lastRow(filter.page)));
 }
+/** Date of the oldest voucher the user can see, for printing them all. */
+export async function firstExpenseDate(): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("expenses").select("expense_date").order("expense_date").limit(1).maybeSingle();
+  if (error) throw error;
+  return data?.expense_date ?? null;
+}
 export type ExpenseRow = Awaited<ReturnType<typeof loadExpenses>>["rows"][number];
 
 export async function loadExpense(id: string) {
