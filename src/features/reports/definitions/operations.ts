@@ -9,8 +9,17 @@ import { documentOptions } from "@/features/sales/status";
 import { solDeliveryOptions, vehicleOptions } from "@/features/sol/status";
 import { ledgerChecks } from "../checks";
 import type { ReportDefinition, ReportRow } from "../model";
+import type { Value } from "@/lib/pdf/model";
 import { bucketBi, statusOptions } from "../values";
 import { bi, biKey, can, col, lg, name, optional, sumOf, total, when, xl, xxl } from "./shared";
+
+/** Under the name of a voucher: its category (when the voucher has a name of its own) and its description. */
+function expenseDetails(categoryEn: string | null, categoryUr: string | null, description: string | null): Value | null {
+  const parts = (category: string | null) => [category, description].filter((x): x is string => !!x && x.trim() !== "").join(" · ") || null;
+  const en = parts(categoryEn);
+  const ur = parts(categoryUr || categoryEn);
+  return en === null ? null : en === ur ? en : { en, ur: ur ?? en };
+}
 
 export const operationsReports: ReportDefinition[] = [
   {
@@ -36,14 +45,19 @@ export const operationsReports: ReportDefinition[] = [
             columns: [col("name", (t) => t.expenses.category, "text", { sub: "note", subLabel: bi((t) => t.documents.notes), primary: true }), col("n", (t) => t.expenses.tabs.vouchers, "quantity"), col("amount", (t) => t.expenses.amount, "money", total)],
           },
           {
-            key: "vouchers", title: bi((t) => t.expenses.tabs.vouchers), search: ["no", "category", "description", "payee", "recorded", "decided"],
+            key: "vouchers", title: bi((t) => t.expenses.tabs.vouchers), search: ["no", "expense", "details", "payee", "recorded", "decided"], portrait: true,
             rows: rows.map((r): ReportRow => ({
-              id: r.expense_id, no: r.doc_no, noHref: `/expenses/${r.expense_id}`, receipt: r.has_receipt ? null : bi((t) => t.expenses.noReceipt), date: r.expense_date, category: name(r.category_en, r.category_ur), description: r.description, payee: r.payee, method: r.method ? biKey((t) => t.purchasing.methods, r.method) : null, account: r.account,
+              id: r.expense_id, no: r.doc_no, noHref: `/expenses/${r.expense_id}`, receipt: r.has_receipt ? null : bi((t) => t.expenses.noReceipt), date: r.expense_date,
+              // The voucher's own name when it has one, its category under it; otherwise the category.
+              expense: r.title ?? name(r.category_en, r.category_ur), details: expenseDetails(r.title ? r.category_en : null, r.title ? r.category_ur : null, r.description),
+              // Each person who paid on a line of their own on paper.
+              payee: r.payee, method: r.method ? biKey((t) => t.purchasing.methods, r.method) : null, account: r.account?.replace(/\), /g, "),\n") ?? null,
               recorded: r.recorded_by, decided: r.decided_by, amount: r.amount, status: r.status,
             })),
             columns: [
-              col("no", (t) => t.expenses.voucherNo, "link", { sub: "receipt", subLabel: bi((t) => t.expenses.receipt), primary: true }), col("date", (t) => t.expenses.date, "date"), col("category", (t) => t.expenses.category, "text", { sub: "description", subLabel: bi((t) => t.expenses.description) }), col("payee", (t) => t.expenses.payee, "text", lg),
-              col("method", (t) => t.expenses.method, "text", { sub: "account", subLabel: bi((t) => t.expenses.paidFrom), hideBelow: "2xl" }), col("recorded", (t) => t.expenses.recordedBy, "text", { ...xxl, screenOnly: true }), col("decided", (t) => t.expenses.approvedBy, "text", { ...xxl, screenOnly: true }), col("amount", (t) => t.expenses.amount, "money"),
+              col("no", (t) => t.expenses.voucherNo, "link", { sub: "receipt", subLabel: bi((t) => t.expenses.receipt), primary: true, paperFlex: 0 }), col("date", (t) => t.expenses.date, "date"),
+              col("expense", (t) => t.expenses.expenseColumn, "text", { sub: "details", subLabel: bi((t) => t.expenses.expenseDetails), paperFlex: 1.4 }), col("payee", (t) => t.expenses.payee, "text", { ...lg, paperFlex: 0.9 }),
+              col("method", (t) => t.expenses.method, "text", { sub: "account", subLabel: bi((t) => t.expenses.paidFrom), hideBelow: "2xl", paperFlex: 2 }), col("recorded", (t) => t.expenses.recordedBy, "text", { ...xxl, screenOnly: true }), col("decided", (t) => t.expenses.approvedBy, "text", { ...xxl, screenOnly: true }), col("amount", (t) => t.expenses.amount, "money"),
               col("status", (t) => t.common.status, "status", { options: statusOptions(expenseOptions) }),
             ],
           },

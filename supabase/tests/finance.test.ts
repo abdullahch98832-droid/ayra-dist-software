@@ -216,6 +216,8 @@ describe("expense vouchers", () => {
     // A new name is not a new entry in the accounts.
     expect(one(await db.sql("select journal_entry_id j from public.expenses where id = $1", [id])).j).toBe(entry);
     expect(one(await db.sql("select private.doc_expense($1) d", [id])).d).toMatchObject({ title: "Water tanker" });
+    // The list of vouchers names it too.
+    expect((await rows(b.admin, "expense_register", today, today)).find((r) => r.expense_id === id)?.title).toBe("Water tanker");
     await call(b.admin, "update_expense", id, json({ category_id: cats.WATER, amount: "120.00", financial_account_id: cash, method: "cash", payee: "Vendor", description: "Test", title: "" }));
     expect(await title()).toBeNull();
     await expect(voucher(b.admin, "WATER", "1", { title: "x".repeat(121) })).rejects.toMatchObject({ code: "23514" });

@@ -268,6 +268,8 @@ const solUr: Text<typeof sol> = {
     amountFromItems: "نیچے دی گئی چیزوں کا مجموعہ",
     printVoucher: "پرنٹ",
     expenseName: "خرچ کا نام",
+    expenseColumn: "خرچ",
+    expenseDetails: "زمرہ اور تفصیل",
     expenseNameHint: "اس خرچ کا اپنا نام، مثلاً دسمبر کا کرایہ",
     title: "اخراجات",
     subtitle: "ایندھن، مرمت، کام کے اور دیگر اخراجات۔",

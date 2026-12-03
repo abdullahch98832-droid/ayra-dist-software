@@ -1,4 +1,4 @@
--- Read-only. Compares this database with the migrations up to 20261216100000_expense_items.sql.
+-- Read-only. Compares this database with the migrations up to 20261217100000_expense_register_title.sql.
 -- Result "ok" = identical. Any other row names something that differs or is missing.
 with expected(kind, name, hash) as (values
   ('columns', 'public.account_openings', 'bfd02c1e3aabcacb1fc52284325eea16'),
@@ -290,7 +290,7 @@ with expected(kind, name, hash) as (values
   ('function', 'public.document_data(text, uuid)', 'd68e0ee9205f90eb2c20d93aef773de8'),
   ('function', 'public.document_statement(text, uuid, date, date)', 'fd9abc25be8558d1306ba8754ee212f5'),
   ('function', 'public.entry_history(date, date, uuid, text)', '069108591ce072de42fa141b830c6cbd'),
-  ('function', 'public.expense_register(date, date, uuid, text)', 'afd4b420305d3910a0c91c6f508b053c'),
+  ('function', 'public.expense_register(date, date, uuid, text)', 'bf5678ea44ce8027260ba7b4a1fad096'),
   ('function', 'public.general_ledger(uuid, date, date)', '5407555014f73b6c0f5834be34811332'),
   ('function', 'public.income_statement(date, date)', '09c7cea4b47e0cdd722f8c0f73e506ea'),
   ('function', 'public.inventory_reconciliation()', '4f3e98fa71d844bd9e49e5da25eeba56'),

@@ -46,6 +46,20 @@ describe("exports of a report", () => {
     expect(model.meta[0]?.label.en).toBe("Category");
   });
 
+  it("a list printed upright keeps its columns as wide as asked", () => {
+    const upright = report();
+    const [table] = upright.model.tables;
+    if (!table) throw new Error("no table");
+    table.portrait = true;
+    table.columns = [...table.columns, { key: "a", label: bi("A", "ا"), kind: "text" }, { key: "b", label: bi("B", "ب"), kind: "text", paperFlex: 2 }, { key: "c", label: bi("C", "ج"), kind: "text" }];
+    table.columns[0] = { ...table.columns[0]!, paperFlex: 0 };
+    const model = reportDocument(upright, "t");
+    const block = model.blocks.find((b) => b.type === "table");
+    expect(model.landscape).toBe(false);
+    expect(block?.type === "table" && block.columns.map((c) => c.flex)).toEqual([undefined, undefined, undefined, undefined, 1, 2, 1]);
+    expect(reportDocument({ ...upright, model: { ...upright.model, tables: [{ ...table, portrait: false }] } }, "t").landscape).toBe(true);
+  });
+
   it("says when a total does not agree", () => {
     expect(reconciles({ label: bi("", ""), report: BigInt(1), other: BigInt(2), ledger: BigInt(3) })).toBe(true);
     expect(reconciles({ label: bi("", ""), report: BigInt(1), other: BigInt(2), ledger: BigInt(4) })).toBe(false);

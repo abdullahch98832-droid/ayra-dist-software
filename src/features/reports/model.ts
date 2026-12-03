@@ -25,6 +25,8 @@ export interface ReportColumn {
   options?: Record<string, { label: Bi; tone: BadgeTone }>;
   /** Left out of the PDF, whose pages hold fewer columns. Excel and CSV have every column. */
   screenOnly?: boolean;
+  /** Share of the free width in the PDF; 0 keeps the column as wide as its content. */
+  paperFlex?: number;
 }
 
 export type ReportValue = Value | number | null | undefined;
@@ -40,6 +42,8 @@ export interface ReportTable {
   empty?: Bi;
   /** Counted rows; a warning says how many of them are shown. */
   limited?: { shown: number; total: number };
+  /** Printed on an upright A4 page even with many columns. */
+  portrait?: boolean;
 }
 
 export interface ReportFigure { key: string; label: Bi; value: { money: Paisa } | { count: number } | { text: Value }; hint?: Bi; attention?: boolean; icon?: LucideIcon }

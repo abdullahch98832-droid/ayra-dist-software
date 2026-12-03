@@ -265,6 +265,8 @@ const sol = {
     amountFromItems: "The total of the items below",
     printVoucher: "Print",
     expenseName: "Expense name",
+    expenseColumn: "Expense",
+    expenseDetails: "Category and description",
     expenseNameHint: "Your own name for this expense, for example Rent of December",
     title: "Expenses",
     subtitle: "Fuel, maintenance, job costs and other expenses.",

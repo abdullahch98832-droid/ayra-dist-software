@@ -4784,6 +4784,7 @@ export type Database = {
           expense_id: string
           doc_no: string
           expense_date: string
+          title: string
           category_en: string
           category_ur: string
           description: string

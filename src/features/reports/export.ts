@@ -128,6 +128,11 @@ function pdfCell(column: ReportColumn, row: ReportRow): Cell {
   }
 }
 
+function flexOf(c: ReportColumn, wide: boolean): { flex?: number } {
+  if (c.paperFlex !== undefined) return c.paperFlex > 0 ? { flex: c.paperFlex } : {};
+  return c.primary && wide ? { flex: 2 } : c.kind === "text" || (c.kind === "link" && !c.primary) ? { flex: 1 } : {};
+}
+
 function pdfTable(table: ReportTable, titled: boolean): Extract<Block, { type: "table" }> {
   const columns = table.columns.filter((c) => !c.screenOnly);
   const totals = columns.map((c) => columnTotal(c, table.rows));
@@ -137,7 +142,7 @@ function pdfTable(table: ReportTable, titled: boolean): Extract<Block, { type: "
   const wide = columns.some((c) => c.primary && (c.kind === "text" || c.kind === "link"));
   return {
     type: "table", numbered: table.rows.length > 1, empty: table.empty ?? w((t) => t.docs.empty), ...(titled ? { title: table.title } : {}),
-    columns: columns.map((c) => ({ label: c.kind === "money" ? { en: `${c.label.en} (Rs)`, ur: `${c.label.ur} (Rs)` } : c.label, figure: FIGURE.has(c.kind), ...(c.primary && wide ? { flex: 2 } : c.kind === "text" || (c.kind === "link" && !c.primary) ? { flex: 1 } : {}) })),
+    columns: columns.map((c) => ({ label: c.kind === "money" ? { en: `${c.label.en} (Rs)`, ur: `${c.label.ur} (Rs)` } : c.label, figure: FIGURE.has(c.kind), ...flexOf(c, wide) })),
     rows: table.rows.map((row) => columns.map((c) => pdfCell(c, row))),
     ...(summed ? {
       footer: columns.map((c, i): Cell => {
@@ -158,13 +163,13 @@ export function reportDocument(report: LoadedReport, only?: string): DocModel {
     const block = pdfTable(picked, false);
     const limit = limitedText(picked);
     return {
-      title: picked.title, period: report.dates, landscape: block.columns.length > 5,
+      title: picked.title, period: report.dates, landscape: !picked.portrait && block.columns.length > 5,
       meta: report.chosen.map((c) => ({ label: c.label, value: cellText(c.value as Value) })),
       blocks: [...(limit ? [{ type: "text" as const, text: limit }] : []), block],
     };
   }
   const tables = model.tables.map((table) => ({ table, block: pdfTable(table, model.tables.length > 1 || !!model.statement) }));
-  const many = tables.some(({ block }) => block.columns.length > 5);
+  const many = tables.some(({ table, block }) => !table.portrait && block.columns.length > 5);
   const blocks: Block[] = [
     ...(model.statement ? [{
       type: "statement" as const,

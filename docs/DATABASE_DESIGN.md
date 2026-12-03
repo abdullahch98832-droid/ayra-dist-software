@@ -55,6 +55,7 @@
 | `20261214100000_expense_title` | expense vouchers get a name of their own (`expenses.title`), printed on the voucher; typing a new category on the voucher (`add_expense_category`) is withdrawn |
 | `20261215100000_account_holder` | the person a cash or bank account belongs to (`financial_accounts.holder`): one person's accounts are listed and chosen together, shares of a split payment are named by the person |
 | `20261216100000_expense_items` | several things bought on one expense voucher (`expenses.items`): name, quantity and price of each, adding up to the amount; printed on the voucher |
+| `20261217100000_expense_register_title` | the list of expense vouchers (`expense_register`) gives each voucher's own name; the printed list is an upright A4 page |
 
 With every new migration, set `app_settings.schema_version` and update `src/config/database.ts` (a test enforces it). Until that migration has been applied, administrators see a notice naming the file and affected pages say the database needs an update.
 
