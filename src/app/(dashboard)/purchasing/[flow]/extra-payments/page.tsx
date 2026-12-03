@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Banknote, Coins, WalletCards } from "lucide-react";
-import { loadPaymentAccounts } from "@/features/cash-bank/queries";
+import { accountLabel, loadPaymentAccounts } from "@/features/cash-bank/queries";
 import { loadExtraPayments } from "@/features/company-extra/queries";
 import { businessToday, parsePeriod } from "@/features/dashboard/period";
 import { getT } from "@/i18n/server";
@@ -42,7 +42,7 @@ export default async function ExtraPaymentsPage({ params, searchParams }: PagePr
           <StatCard label={x.extraTotal} value={sum((r) => r.direction === "out" && r.kind === "extra")} icon={Coins} />
           <StatCard label={x.accountTotal} value={sum((r) => r.direction === "out" && r.kind === "account")} icon={WalletCards} />
         </StatGrid>
-        <ExtraPayments rows={rows} pay={pay} today={today} accounts={accounts.map((a) => ({ id: a.id, name: a.masked ? `${a.name} · ${a.masked}` : a.name, isActive: a.isActive }))} />
+        <ExtraPayments rows={rows} pay={pay} today={today} accounts={accounts.map((a) => ({ id: a.id, name: accountLabel(a), isActive: a.isActive }))} />
       </PeriodFrame>
     </>
   );

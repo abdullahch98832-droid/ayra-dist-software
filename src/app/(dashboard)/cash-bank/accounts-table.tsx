@@ -21,6 +21,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { personOf } from "@/features/cash-bank/holder";
 
 interface Opening { id: string; amount: string; date: string }
 
@@ -31,6 +32,7 @@ export function AccountsTable({ accounts, manage, openings, today }: { accounts:
   const [opening, setOpening] = useState<Account | null>(null);
   const columns: DataTableColumn<Account>[] = [
     { id: "name", header: c.name, primary: true, sortValue: (a) => a.name, cell: (a) => <span><span className="font-medium">{a.name}</span>{a.bankName && <span className="block text-xs text-muted-foreground">{a.bankName}</span>}</span> },
+    { id: "holder", header: c.holder, sortValue: (a) => personOf(a), cell: (a) => a.holder ?? <span className="text-muted-foreground">—</span> },
     { id: "type", header: c.type, sortValue: (a) => a.type, cell: (a) => c.types[a.type] },
     { id: "number", header: c.accountNumber, hideBelow: "lg", cell: (a) => (a.accountNumber ?? a.iban ? <Ltr>{a.accountNumber ?? a.iban}</Ltr> : "—") },
     {
@@ -54,7 +56,7 @@ export function AccountsTable({ accounts, manage, openings, today }: { accounts:
       </Dialog>
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-          {editing && <AccountForm key={editing === "new" ? "new" : editing.id} account={editing === "new" ? null : editing} opening={editing === "new" ? undefined : openings[editing.id]} onDone={() => setEditing(null)} />}
+          {editing && <AccountForm key={editing === "new" ? "new" : editing.id} account={editing === "new" ? null : editing} opening={editing === "new" ? undefined : openings[editing.id]} people={[...new Set(accounts.map(personOf))].sort()} onDone={() => setEditing(null)} />}
         </DialogContent>
       </Dialog>
     </>
@@ -90,7 +92,7 @@ function OpeningForm({ account, today, onDone }: { account: Account; today: stri
   );
 }
 
-function AccountForm({ account, opening, onDone }: { account: Account | null; opening?: Opening; onDone: () => void }) {
+function AccountForm({ account, opening, people, onDone }: { account: Account | null; opening?: Opening; people: string[]; onDone: () => void }) {
   const { t } = useI18n();
   const c = t.cashBank;
   const [pending, startTransition] = useTransition();
@@ -98,7 +100,7 @@ function AccountForm({ account, opening, onDone }: { account: Account | null; op
   const form = useForm<AccountValues>({
     resolver: zodResolver(accountSchema),
     defaultValues: {
-      name: account?.name ?? "", type: account?.type ?? "cash", bankName: account?.bankName ?? "", accountTitle: account?.accountTitle ?? "", accountNumber: account?.accountNumber ?? "", iban: account?.iban ?? "",
+      name: account?.name ?? "", holder: account?.holder ?? "", type: account?.type ?? "cash", bankName: account?.bankName ?? "", accountTitle: account?.accountTitle ?? "", accountNumber: account?.accountNumber ?? "", iban: account?.iban ?? "",
       branch: account?.branch ?? "", notes: account?.notes ?? "", isActive: account?.isActive ?? true,
     },
   });
@@ -117,6 +119,10 @@ function AccountForm({ account, opening, onDone }: { account: Account | null; op
       <ActionError result={result} />
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="account-name" label={c.name} required error={errors.name?.message}><Input id="account-name" {...form.register("name")} /></Field>
+        <Field id="account-holder" label={c.holder} optional hint={c.holderHint} error={errors.holder?.message}>
+          <Input id="account-holder" list="account-holders" autoComplete="off" {...form.register("holder")} />
+        </Field>
+        <datalist id="account-holders">{people.map((p) => <option key={p} value={p} />)}</datalist>
         <Field id="account-type" label={c.type} required error={errors.type?.message}>
           {/* The type decides the ledger account, so it is fixed once created. */}
           {account ? <p className="flex min-h-10 items-center text-sm">{c.types[account.type]}</p> : <NativeSelect id="account-type" {...form.register("type")}>{ACCOUNT_TYPES.map((x) => <option key={x} value={x}>{c.types[x]}</option>)}</NativeSelect>}

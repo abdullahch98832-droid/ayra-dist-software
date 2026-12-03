@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { businessToday, parsePeriod } from "@/features/dashboard/period";
-import { loadAccounts, loadOpenings, reportCashAccounts } from "@/features/cash-bank/queries";
+import { byPerson, personOf } from "@/features/cash-bank/holder";
+import { loadAccounts, loadOpenings, reportCashAccounts, type Account } from "@/features/cash-bank/queries";
 import { getT } from "@/i18n/server";
 import { can } from "@/lib/auth/session";
 import { pageContext } from "@/lib/page-context";
-import { toDbAmount, toPaisa } from "@/lib/utils/money";
+import { sumPaisa, toDbAmount, toPaisa } from "@/lib/utils/money";
 import { PeriodFrame } from "@/components/dashboard/period-frame";
 import { Forbidden } from "@/components/layout/forbidden";
 import { PageHeader } from "@/components/layout/page-header";
+import { SectionHeading } from "@/components/shared/section-heading";
 import { SpecTable } from "@/components/tables/spec-table";
 import { AccountsTable } from "./accounts-table";
 
@@ -27,7 +29,8 @@ export default async function CashBankPage({ searchParams }: PageProps<"/cash-ba
     <>
       <PageHeader title={c.title} description={c.subtitle} />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
-        <AccountsTable accounts={accounts} manage={can(ctx, "cash_bank.manage")} openings={Object.fromEntries(opened)} today={today} />
+        <PeopleBalances accounts={accounts} />
+        <AccountsTable accounts={byPerson(accounts)} manage={can(ctx, "cash_bank.manage")} openings={Object.fromEntries(opened)} today={today} />
         {accounts.length > 0 && (
           <PeriodFrame key={`${period.preset}-${period.from}-${period.to}`} period={period} today={today} title={c.summary} description={c.summaryHint}>
             <SpecTable
@@ -45,5 +48,34 @@ export default async function CashBankPage({ searchParams }: PageProps<"/cash-ba
         )}
       </div>
     </>
+  );
+}
+
+/** One line per person: their cash, their bank and both together. Shown once someone has more than one account. */
+async function PeopleBalances({ accounts }: { accounts: Account[] }) {
+  const t = await getT();
+  const c = t.cashBank;
+  const groups = new Map<string, Account[]>();
+  for (const a of byPerson(accounts)) groups.set(personOf(a), [...(groups.get(personOf(a)) ?? []), a]);
+  if (![...groups.values()].some((list) => list.length > 1)) return null;
+  const sum = (list: Account[]) => toDbAmount(sumPaisa(list.map((a) => toPaisa(a.balance))));
+  return (
+    <section className="grid gap-3">
+      <SectionHeading title={c.byPerson} description={c.byPersonHint} />
+      <SpecTable
+        caption={c.byPerson}
+        rows={[...groups].map(([person, list]) => ({
+          id: person, person, accounts: list.map((a) => `${c.types[a.type]}: ${a.bankName ? `${a.name} (${a.bankName})` : a.name}`).join(" · "),
+          cash: sum(list.filter((a) => a.type === "cash")), bank: sum(list.filter((a) => a.type === "bank")), total: sum(list),
+        }))}
+        columns={[
+          { key: "person", sub: "accounts", label: c.person, kind: "text", primary: true },
+          { key: "cash", label: c.types.cash, kind: "money", total: true },
+          { key: "bank", label: c.types.bank, kind: "money", total: true },
+          { key: "total", label: t.documents.total, kind: "money", total: true },
+        ]}
+        empty={{ title: c.empty }}
+      />
+    </section>
   );
 }

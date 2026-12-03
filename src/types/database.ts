@@ -1356,6 +1356,7 @@ export type Database = {
           created_by: string | null
           updated_at: string
           updated_by: string | null
+          holder: string | null
         }
         Insert: {
           id?: string
@@ -1363,6 +1364,7 @@ export type Database = {
           account_type: Database["public"]["Enums"]["financial_account_type"]
           is_active?: boolean
           notes?: string | null
+          holder?: string | null
         }
         Update: {
           id?: string
@@ -1370,6 +1372,7 @@ export type Database = {
           account_type?: Database["public"]["Enums"]["financial_account_type"]
           is_active?: boolean
           notes?: string | null
+          holder?: string | null
         }
         Relationships: [
           {
@@ -4959,6 +4962,7 @@ export type Database = {
           account_type: Database["public"]["Enums"]["financial_account_type"]
           masked: string
           is_active: boolean
+          holder: string
         }[]
       }
       list_staff: {

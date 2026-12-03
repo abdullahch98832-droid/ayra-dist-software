@@ -2,5 +2,5 @@
  * The newest migration this version of the application needs. Every migration records its own
  * number in app_settings.schema_version (database.test.ts checks this).
  */
-export const REQUIRED_MIGRATION = "20261214100000_expense_title.sql";
+export const REQUIRED_MIGRATION = "20261215100000_account_holder.sql";
 export const REQUIRED_VERSION = REQUIRED_MIGRATION.slice(0, 14);

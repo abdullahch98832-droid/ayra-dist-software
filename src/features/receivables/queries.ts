@@ -7,6 +7,7 @@ import { sqlNull } from "@/lib/supabase/rpc";
 import { createClient } from "@/lib/supabase/server";
 import { toDbAmount, toPaisa } from "@/lib/utils/money";
 import type { OpenInvoice } from "./schema";
+import { byPerson, withHolder } from "@/features/cash-bank/holder";
 
 export async function loadReceivables(asOf: string, takerId: string | null = null) {
   const supabase = await createClient();
@@ -95,9 +96,10 @@ export async function loadNote(id: string) {
 /** Cash and bank accounts money can be received in. */
 export async function loadReceivingAccounts() {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("financial_accounts").select("id, name, account_type").eq("is_active", true).order("name");
+  const { data, error } = await supabase.from("financial_accounts").select("id, name, holder, account_type").eq("is_active", true).order("name");
   if (error) throw error;
-  return data;
+  // Shown led by the person each belongs to, one person's accounts together.
+  return byPerson(data).map((a) => ({ id: a.id, name: withHolder(a), account_type: a.account_type }));
 }
 
 /** Who may look at everyone's collections; others see their own. */

@@ -22,7 +22,7 @@ This guide says what every part of the software is for and how to use it. It is 
 Do these in this order.
 
 1. **Settings** — address, phone and NTN for the printed papers.
-2. **Cash & bank → Add account** — your cash box and bank accounts, then **Set opening balance**.
+2. **Cash & bank → Add account** — your cash box and bank accounts, then **Set opening balance**. Give each account its **Account holder** (the person it belongs to): one person's cash and bank accounts are then shown together under **Balances by person** and listed together wherever an account is chosen.
 3. **Warehouses** — at least one normal warehouse and one for damaged goods.
 4. **Products** — categories, brands and units under *Categories, brands and units*, then each product with its units, purchase cost, selling price and minimum stock.
 5. **Employees** — every person who works for you.

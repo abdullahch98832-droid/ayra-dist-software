@@ -16,7 +16,7 @@ export async function saveAccountAction(id: string | null, values: unknown): Pro
     const { data, error } = await supabase.rpc("save_financial_account", {
       p_id: sqlNull(id === null ? null : z.uuid().parse(id)),
       p_doc: {
-        name: v.name, account_type: v.type, bank_name: orNull(v.bankName), account_title: orNull(v.accountTitle), account_number: orNull(v.accountNumber), iban: orNull(v.iban),
+        name: v.name, holder: orNull(v.holder), account_type: v.type, bank_name: orNull(v.bankName), account_title: orNull(v.accountTitle), account_number: orNull(v.accountNumber), iban: orNull(v.iban),
         branch: orNull(v.branch), notes: orNull(v.notes), is_active: v.isActive,
       },
     });

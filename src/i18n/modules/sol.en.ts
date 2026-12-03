@@ -323,6 +323,11 @@ const sol = {
     search: "Number, payee or reference",
   },
   cashBank: {
+    holder: "Account holder",
+    holderHint: "The person this account belongs to. One person's cash and bank accounts are shown and chosen together.",
+    byPerson: "Balances by person",
+    byPersonHint: "Each person's cash and bank accounts together, as they stand now.",
+    person: "Person",
     title: "Cash & bank",
     subtitle: "Accounts money is received in and paid from.",
     add: "Add account",

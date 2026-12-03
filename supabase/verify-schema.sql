@@ -1,4 +1,4 @@
--- Read-only. Compares this database with the migrations up to 20261214100000_expense_title.sql.
+-- Read-only. Compares this database with the migrations up to 20261215100000_account_holder.sql.
 -- Result "ok" = identical. Any other row names something that differs or is missing.
 with expected(kind, name, hash) as (values
   ('columns', 'public.account_openings', 'bfd02c1e3aabcacb1fc52284325eea16'),
@@ -30,7 +30,7 @@ with expected(kind, name, hash) as (values
   ('columns', 'public.expense_categories', '6ea5e1b8f8e36991985a96e469e68038'),
   ('columns', 'public.expenses', 'd2632b04c8814d0de0f973a6bf44a8e4'),
   ('columns', 'public.financial_account_bank_details', '894d6ad73796707356f61867741d1e48'),
-  ('columns', 'public.financial_accounts', '0ba4fa64227bbdfee691ca336fced955'),
+  ('columns', 'public.financial_accounts', 'ad1909540bfd95ee50952c71d20e86f9'),
   ('columns', 'public.fund_transfers', '56da87320bba3db585e58de77effac9e'),
   ('columns', 'public.goods_receipt_items', '38ad9a1573f2ae56b9ee64b7a11179ce'),
   ('columns', 'public.goods_receipts', '64bf9d19da6a445494be944af76bf830'),
@@ -104,7 +104,7 @@ with expected(kind, name, hash) as (values
   ('function', 'private.cash_day(uuid, date)', '2629f814403e5bc4bd9faefa9205b160'),
   ('function', 'private.check_credit_limit(uuid, numeric, boolean)', '6467100055473bd667bd8a74ba853cff'),
   ('function', 'private.check_expense_input(jsonb)', '1f95831e73bf6bf7e09f19bb41665342'),
-  ('function', 'private.clean_contributors(jsonb, numeric)', 'd3bab8d09b300563d012ece902389793'),
+  ('function', 'private.clean_contributors(jsonb, numeric)', '7a8714fd0f6f2b744f1028ace5184649'),
   ('function', 'private.collection_lines(date, date)', 'fd9d27e55560a0cac2cc0539489a7849'),
   ('function', 'private.collector_held(uuid)', '7add6a34c29ddc11bdf2bd443f69ff4d'),
   ('function', 'private.cost_of_sales_accounts()', '2d3ab40b8d1fdcfd1db6fcb58991c87a'),
@@ -300,7 +300,7 @@ with expected(kind, name, hash) as (values
   ('function', 'public.list_drivers()', '41664b649583a658178f78bbb2d1078a'),
   ('function', 'public.list_journal(date, date, text, text, integer, integer)', 'ca5b713bfe699341bfb4c5bd9e18cf46'),
   ('function', 'public.list_order_takers()', '495ea5dfbee029066e96b262b03d797b'),
-  ('function', 'public.list_payment_accounts()', '484e9a0ac3a042140053a2738d6e466f'),
+  ('function', 'public.list_payment_accounts()', 'b1c16e6e5d782641aab46d85cd1d0101'),
   ('function', 'public.list_staff()', 'ba12961b3e85d1e730003f436f3f1450'),
   ('function', 'public.list_supply_staff()', '3fdfa8cf8d980dbedee09f185b17b2d8'),
   ('function', 'public.list_voucher_accounts(text)', '03afae776b5014b87a3618dc3e37ce54'),
@@ -391,7 +391,7 @@ with expected(kind, name, hash) as (values
   ('function', 'public.save_customer_return(uuid, jsonb, jsonb)', '10f2f7c811cc21c3a60439b62df86daa'),
   ('function', 'public.save_delivery(uuid, jsonb, jsonb)', 'cecdca6116e0e8016bf3f138845bb19f'),
   ('function', 'public.save_document_settings(jsonb)', 'dbcebb1124d2f4cdcf401ec11db58176'),
-  ('function', 'public.save_financial_account(uuid, jsonb)', '1db83176e20bfa12357a5d39974c61f8'),
+  ('function', 'public.save_financial_account(uuid, jsonb)', '7c5f3d5ae0b5daf274156dca5ad5a20f'),
   ('function', 'public.save_goods_receipt(uuid, jsonb, jsonb)', '65b93939fbaf9c3ab215529dcec3b951'),
   ('function', 'public.save_order_taker(uuid, jsonb)', 'a3ab36c8fecedb5c059279df06e1ea08'),
   ('function', 'public.save_payroll(uuid, jsonb, text)', 'fdd63cdf21e427a5e358fcbe6064aa13'),

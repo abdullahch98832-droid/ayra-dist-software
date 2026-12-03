@@ -221,6 +221,20 @@ describe("expense vouchers", () => {
     await expect(voucher(b.admin, "WATER", "1", { title: "x".repeat(121) })).rejects.toMatchObject({ code: "23514" });
   });
 
+  it("belong to a person: one person's cash and bank are listed together and named by the person", async () => {
+    const save = (doc: Record<string, unknown>, id: string | null = null) => call(b.admin, "save_financial_account", id, json(doc));
+    const cashA = await save({ name: "Aftab cash box", account_type: "cash", holder: "Aftab Chattha" });
+    const bankA = await save({ name: "Aftab UBL", account_type: "bank", bank_name: "United Bank Limited", holder: "  Aftab Chattha " });
+    expect(one(await db.sql("select holder from public.financial_accounts where id = $1", [bankA])).holder).toBe("Aftab Chattha");
+    const listed = (await rows(b.admin, "list_payment_accounts")).map((r) => r.account_id);
+    expect(listed.indexOf(bankA) - listed.indexOf(cashA)).toBe(1);
+    const id = await voucher(b.admin, "GAS", "100.00", { contributors: [{ account_id: cashA, amount: "60.00" }, { account_id: bankA, amount: "40.00" }] });
+    expect((one(await db.sql("select contributors c from public.expenses where id = $1", [id])).c as { name: string }[]).map((x) => x.name)).toEqual(["Aftab Chattha · Aftab cash box", "Aftab Chattha · Aftab UBL"]);
+    await save({ name: "Aftab UBL", account_type: "bank", bank_name: "United Bank Limited", holder: "" }, bankA);
+    expect(one(await db.sql("select holder from public.financial_accounts where id = $1", [bankA])).holder).toBeNull();
+    await expect(save({ name: "Long", account_type: "cash", holder: "x".repeat(121) })).rejects.toMatchObject({ code: "23514" });
+  });
+
   it("leave salaries to payroll, so that they are counted once", async () => {
     await expect(voucher(b.admin, "SALARIES", "100")).rejects.toThrow(/recorded in Payroll/);
     const id = await voucher(await db.createUser("data_entry"), "WATER", "10");

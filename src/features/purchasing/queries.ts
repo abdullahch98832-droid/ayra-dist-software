@@ -7,6 +7,7 @@ import { listPage } from "@/lib/supabase/list-page";
 import { createClient } from "@/lib/supabase/server";
 import { toDbAmount, toPaisa } from "@/lib/utils/money";
 import { accountView, isPrincipal, type Flow } from "./flow";
+import { byPerson, withHolder } from "@/features/cash-bank/holder";
 
 const decimal = z.string();
 
@@ -180,9 +181,10 @@ export async function loadPayment(id: string) {
 
 export async function loadFinancialAccounts() {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("financial_accounts").select("id, name, account_type").eq("is_active", true).order("name");
+  const { data, error } = await supabase.from("financial_accounts").select("id, name, holder, account_type").eq("is_active", true).order("name");
   if (error) throw error;
-  return data;
+  // Shown led by the person each belongs to, one person's accounts together.
+  return byPerson(data).map((a) => ({ id: a.id, name: withHolder(a), account_type: a.account_type }));
 }
 
 /** What is owed to each supplier of the workflow, from the ledger. */
